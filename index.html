@@ -219,6 +219,15 @@
     justify-content: center;
   }
   .map-stop-meta { color: var(--muted); font-size: 11px; }
+  .map-leg-row {
+    font-size: 11.5px;
+    color: var(--accent);
+    font-weight: 600;
+    padding: 2px 0 2px 28px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
   .map-mobile-toggle { display: none; }
   .auth-wrap { max-width: 440px; margin: 48px auto; padding: 0 16px; }
   .auth-card {
@@ -846,20 +855,51 @@
 
   function renderWorldTripsMap(map) {
     var tripBounds = [];
-    var tripLineCoords = [];
     var listHtml = [];
     var mappedTrips = 0;
+
+    // Show Home / Origin pin (default Kuala Lumpur KUL) and flight paths to every trip
+    var homeOrigin = (trip && trip.origin && App.validCoord(trip.origin.lat, trip.origin.lng))
+      ? trip.origin
+      : App.DEFAULT_ORIGIN;
+    if (homeOrigin) {
+      var homeLl = [homeOrigin.lat, homeOrigin.lng];
+      tripBounds.push(homeLl);
+      var homeIcon = window.L.divIcon({
+        className: '',
+        html: '<div class="map-pin" style="background:#1e293b">✈</div>',
+        iconSize: [26, 26],
+        iconAnchor: [13, 13],
+        popupAnchor: [0, -13]
+      });
+      window.L.marker(homeLl, { icon: homeIcon })
+        .bindPopup('<strong>Origin / Departure</strong><br>' + App.esc(homeOrigin.name))
+        .addTo(routeLayerGroup);
+    }
 
     store.trips.forEach(function (t, tIdx) {
       var color = DAY_COLORS[tIdx % DAY_COLORS.length];
       var isActive = t.id === store.activeId;
       var summary = App.getTripMapSummary(t);
       var key = 'trip:' + t.id;
+      var tripOrigin = (t.origin && App.validCoord(t.origin.lat, t.origin.lng)) ? t.origin : homeOrigin;
+      var flightLeg = (summary.center && tripOrigin)
+        ? App.estimateLeg(tripOrigin.lat, tripOrigin.lng, summary.center[0], summary.center[1])
+        : null;
 
       if (summary.center) {
         mappedTrips += 1;
         tripBounds.push(summary.center);
-        tripLineCoords.push(summary.center);
+
+        // Draw flight path from Origin (e.g. KUL) to this trip destination
+        if (tripOrigin && flightLeg && flightLeg.km > 0) {
+          window.L.polyline([[tripOrigin.lat, tripOrigin.lng], summary.center], {
+            color: color,
+            weight: isActive ? 3 : 2,
+            opacity: isActive ? 0.9 : 0.55,
+            dashArray: '7, 7'
+          }).bindTooltip(App.esc(t.title || 'Trip') + ': ' + flightLeg.label, { sticky: true }).addTo(routeLayerGroup);
+        }
 
         var pinClass = isActive ? 'map-pin map-pin-active' : 'map-pin';
         var size = isActive ? 28 : 24;
@@ -873,7 +913,7 @@
         var popupHtml =
           '<strong>' + App.esc(t.title || 'Untitled Trip') + '</strong>' +
           (t.dates ? '<br><small>' + App.esc(t.dates) + '</small>' : '') +
-          (t.group ? '<br><small>' + App.esc(t.group) + '</small>' : '') +
+          (flightLeg && flightLeg.km > 0 ? '<br><small style="color:#0f766e;font-weight:600">' + App.esc(flightLeg.label) + '</small>' : '') +
           '<br><small>' + summary.count + ' pinned stop(s)</small>' +
           (isActive
             ? '<br><small style="color:#0f766e;font-weight:600">Currently open</small>'
@@ -890,31 +930,24 @@
           '<span><strong>' + App.esc(t.title || 'Untitled Trip') + '</strong>' +
           '<div class="map-stop-meta">' +
             (t.dates ? App.esc(t.dates) + ' · ' : '') +
-            (summary.center ? summary.count + ' pin(s)' : 'No pins yet — open & tap Locate Pins') +
+            (flightLeg && flightLeg.km > 0
+              ? App.esc(flightLeg.label)
+              : (summary.center ? summary.count + ' pin(s)' : 'No pins yet — tap Locate Pins')) +
           '</div></span>' +
         '</button>'
       );
     });
-
-    if (tripLineCoords.length >= 2) {
-      window.L.polyline(tripLineCoords, {
-        color: '#0f766e',
-        weight: 2.5,
-        opacity: 0.7,
-        dashArray: '6, 8'
-      }).addTo(routeLayerGroup);
-    }
 
     if (tripBounds.length === 0) {
       map.setView([20, 108], 2);
     } else if (tripBounds.length === 1) {
       map.setView(tripBounds[0], 4);
     } else {
-      map.fitBounds(tripBounds, { padding: [36, 36], maxZoom: 5 });
+      map.fitBounds(tripBounds, { padding: [36, 36], maxZoom: 6 });
     }
     setTimeout(function () { if (routeMap) routeMap.invalidateSize(); }, 80);
 
-    mapStatus.textContent = mappedTrips + ' of ' + store.trips.length + ' trip(s) on world map';
+    mapStatus.textContent = mappedTrips + ' of ' + store.trips.length + ' trip(s) · flight paths from ' + (homeOrigin ? homeOrigin.name : 'Origin');
     mapStopList.innerHTML = listHtml.join('') || '<span class="status">No trips yet.</span>';
     btnOpenGmapsRoute.classList.add('hidden');
   }
@@ -956,12 +989,15 @@
     var routeItemsForGmaps = [];
     var mappedCount = 0;
     var missingCount = 0;
+    var totalTravelMins = 0;
+    var totalTravelKm = 0;
 
     trip.days.forEach(function (day, dIdx) {
       if (mapFilterDay !== 'all' && mapFilterDay !== dIdx) return;
       var color = DAY_COLORS[dIdx % DAY_COLORS.length];
       var dayCoords = [];
       var seq = 0;
+      var prevCoord = null;
 
       day.items.forEach(function (it, iIdx) {
         if (!it.title && !it.mapUrl) return;
@@ -972,6 +1008,15 @@
           seq += 1;
           mappedCount += 1;
           var ll = [it.lat, it.lng];
+          var leg = prevCoord ? App.estimateLeg(prevCoord[0], prevCoord[1], it.lat, it.lng) : null;
+          if (leg && leg.mins > 0) {
+            totalTravelMins += leg.mins;
+            totalTravelKm += leg.km;
+            stopListHtml.push('<div class="map-leg-row">↓ ' + App.esc(leg.label) + '</div>');
+          } else if (leg && leg.mode === 'same') {
+            stopListHtml.push('<div class="map-leg-row" style="color:#59636e">↓ Same location</div>');
+          }
+          prevCoord = ll;
           dayCoords.push(ll);
           allBounds.push(ll);
 
@@ -987,16 +1032,26 @@
             '<strong>Day ' + (dIdx + 1) + ' · #' + seq + '</strong><br>' +
             App.esc(it.title || 'Stop') +
             (it.time ? '<br><small>' + App.esc(it.time) + '</small>' : '') +
+            (leg && leg.mins > 0 ? '<br><small style="color:#0f766e;font-weight:600">From prev: ' + App.esc(leg.label) + '</small>' : '') +
             (gLink ? '<br><a href="' + App.esc(gLink) + '" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>' : '');
           var marker = window.L.marker(ll, { icon: icon }).bindPopup(popupHtml);
           marker.addTo(routeLayerGroup);
           markerLookup[key] = marker;
 
+          // On Day 1 Stop #1, show flight time from Origin (e.g. KUL -> Baiyun)
+          var originNote = '';
+          if (dIdx === 0 && seq === 1 && trip.origin && App.validCoord(trip.origin.lat, trip.origin.lng)) {
+            var fromOrigin = App.estimateLeg(trip.origin.lat, trip.origin.lng, it.lat, it.lng);
+            if (fromOrigin && fromOrigin.km >= 50) {
+              originNote = ' · ' + fromOrigin.label + ' from ' + trip.origin.name;
+            }
+          }
+
           stopListHtml.push(
             '<button type="button" class="map-stop-btn" data-focus-pin="' + key + '">' +
               '<span class="map-stop-num" style="background:' + color + '">' + seq + '</span>' +
               '<span><strong>' + App.esc(it.title || 'Stop') + '</strong>' +
-              '<div class="map-stop-meta">Day ' + (dIdx + 1) + (it.time ? ' · ' + App.esc(it.time) : '') + '</div></span>' +
+              '<div class="map-stop-meta">Day ' + (dIdx + 1) + (it.time ? ' · ' + App.esc(it.time) : '') + App.esc(originNote) + '</div></span>' +
             '</button>'
           );
         } else {
@@ -1028,7 +1083,10 @@
     }
     setTimeout(function () { if (routeMap) routeMap.invalidateSize(); }, 80);
 
-    mapStatus.textContent = mappedCount + ' pinned' + (missingCount ? ' · ' + missingCount + ' unpinned' : '');
+    var estSummary = totalTravelMins > 0
+      ? ' · Est. travel ~' + App.formatDuration(totalTravelMins) + ' (' + Math.round(totalTravelKm) + ' km)'
+      : '';
+    mapStatus.textContent = mappedCount + ' pinned' + (missingCount ? ' · ' + missingCount + ' unpinned' : '') + estSummary;
     mapStopList.innerHTML = stopListHtml.join('') || '<span class="status">No stops yet.</span>';
 
     var gRouteUrl = App.buildGoogleMapsRouteUrl(routeItemsForGmaps);
