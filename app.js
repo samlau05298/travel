@@ -166,6 +166,36 @@
       label: '🚐 ~' + formatDuration(hwyMins) + ' drive · ' + Math.round(hwyKm) + ' km'
     };
   }
+
+  // Parses free OSRM driving route response into Leaflet [lat, lng] path + per-leg durations
+  function parseOsrmRoute(data) {
+    if (!data || data.code !== 'Ok' || !Array.isArray(data.routes) || !data.routes[0]) return null;
+    var r = data.routes[0];
+    var coords = (r.geometry && Array.isArray(r.geometry.coordinates))
+      ? r.geometry.coordinates.map(function (c) { return [c[1], c[0]]; })
+      : [];
+    var legs = Array.isArray(r.legs)
+      ? r.legs.map(function (leg) {
+          var km = Math.round((leg.distance || 0) / 100) / 10;
+          var mins = Math.max(1, Math.round((leg.duration || 0) / 60));
+          var isWalk = (leg.distance || 0) <= 1200;
+          var walkMins = isWalk ? Math.max(2, Math.round(((leg.distance || 0) / 1000 / 3.8) * 60)) : mins;
+          return {
+            km: km,
+            mins: isWalk ? walkMins : mins,
+            label: isWalk
+              ? ('🚶 ' + formatDuration(walkMins) + ' walk · ' + km + ' km')
+              : ('🚗 ' + formatDuration(mins) + ' drive · ' + km + ' km')
+          };
+        })
+      : [];
+    return {
+      coords: coords,
+      legs: legs,
+      totalKm: Math.round((r.distance || 0) / 100) / 10,
+      totalMins: Math.max(1, Math.round((r.duration || 0) / 60))
+    };
+  }
   // Builds a multi-stop Google Maps Directions URL for a day's stops
   function buildGoogleMapsRouteUrl(items) {
     var pts = [];
@@ -520,6 +550,7 @@
     haversineKm: haversineKm,
     formatDuration: formatDuration,
     estimateLeg: estimateLeg,
+    parseOsrmRoute: parseOsrmRoute,
     buildGoogleMapsRouteUrl: buildGoogleMapsRouteUrl,
     createBlankTrip: createBlankTrip,
     createDefaultStore: createDefaultStore,
