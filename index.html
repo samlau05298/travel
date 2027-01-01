@@ -166,6 +166,13 @@
     border: 2px solid #fff;
     box-shadow: 0 2px 6px rgba(0,0,0,0.28);
   }
+  .map-pin-active {
+    width: 28px;
+    height: 28px;
+    line-height: 24px;
+    border-width: 3px;
+    box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.28), 0 2px 8px rgba(0,0,0,0.32);
+  }
   .map-footer {
     display: flex;
     justify-content: space-between;
@@ -519,7 +526,7 @@
       <!-- Owner-only Route Map Sidebar (never shown to clients or printed) -->
       <aside id="mapSidebar" class="map-sidebar mobile-collapsed" aria-label="Trip route map">
         <div class="map-head">
-          <span class="map-title">🗺 Trip Route Map (Owner Only)</span>
+          <span class="map-title">🌍 World &amp; Route Map (Owner Only)</span>
           <button id="btnLocatePins" class="btn btn-sm" type="button" title="Find map pins for stops without coordinates">Locate Pins</button>
         </div>
         <div id="mapDayPills" class="map-day-pills"></div>
@@ -587,7 +594,7 @@
   var DAY_COLORS = ['#0f766e', '#2563eb', '#7c3aed', '#d97706', '#e11d48', '#0891b2', '#4f46e5'];
   var routeMap = null;
   var routeLayerGroup = null;
-  var mapFilterDay = 'all'; // 'all' or 0-based day index
+  var mapFilterDay = 'world'; // 'world', 'all', or 0-based day index
   var markerLookup = {};
 
   function getSbConfig() {
@@ -825,10 +832,10 @@
     }
   }
 
-  // ---------- OWNER-ONLY ROUTE MAP SIDEBAR ----------
+  // ---------- OWNER-ONLY WORLD & ROUTE MAP SIDEBAR ----------
   function ensureRouteMap() {
     if (routeMap || !window.L) return routeMap;
-    routeMap = window.L.map('routeMap', { zoomControl: true }).setView([23.124, 113.262], 11);
+    routeMap = window.L.map('routeMap', { zoomControl: true, minZoom: 2, worldCopyJump: true }).setView([20, 108], 3);
     window.L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
       attribution: '&copy; OpenStreetMap &copy; CARTO',
       maxZoom: 19
@@ -837,12 +844,88 @@
     return routeMap;
   }
 
+  function renderWorldTripsMap(map) {
+    var tripBounds = [];
+    var tripLineCoords = [];
+    var listHtml = [];
+    var mappedTrips = 0;
+
+    store.trips.forEach(function (t, tIdx) {
+      var color = DAY_COLORS[tIdx % DAY_COLORS.length];
+      var isActive = t.id === store.activeId;
+      var summary = App.getTripMapSummary(t);
+      var key = 'trip:' + t.id;
+
+      if (summary.center) {
+        mappedTrips += 1;
+        tripBounds.push(summary.center);
+        tripLineCoords.push(summary.center);
+
+        var pinClass = isActive ? 'map-pin map-pin-active' : 'map-pin';
+        var size = isActive ? 28 : 24;
+        var icon = window.L.divIcon({
+          className: '',
+          html: '<div class="' + pinClass + '" style="background:' + color + '">' + (tIdx + 1) + '</div>',
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2],
+          popupAnchor: [0, -14]
+        });
+        var popupHtml =
+          '<strong>' + App.esc(t.title || 'Untitled Trip') + '</strong>' +
+          (t.dates ? '<br><small>' + App.esc(t.dates) + '</small>' : '') +
+          (t.group ? '<br><small>' + App.esc(t.group) + '</small>' : '') +
+          '<br><small>' + summary.count + ' pinned stop(s)</small>' +
+          (isActive
+            ? '<br><small style="color:#0f766e;font-weight:600">Currently open</small>'
+            : '<br><button type="button" class="btn btn-sm" style="margin-top:6px" data-open-trip="' + App.esc(t.id) + '">Open This Trip →</button>');
+        var marker = window.L.marker(summary.center, { icon: icon }).bindPopup(popupHtml);
+        marker.addTo(routeLayerGroup);
+        markerLookup[key] = marker;
+      }
+
+      listHtml.push(
+        '<button type="button" class="map-stop-btn" data-world-trip="' + App.esc(t.id) + '"' +
+          (isActive ? ' style="background:#e6f4f1;border-color:#0f766e"' : '') + '>' +
+          '<span class="map-stop-num" style="background:' + (summary.center ? color : '#94a3b8') + '">' + (tIdx + 1) + '</span>' +
+          '<span><strong>' + App.esc(t.title || 'Untitled Trip') + '</strong>' +
+          '<div class="map-stop-meta">' +
+            (t.dates ? App.esc(t.dates) + ' · ' : '') +
+            (summary.center ? summary.count + ' pin(s)' : 'No pins yet — open & tap Locate Pins') +
+          '</div></span>' +
+        '</button>'
+      );
+    });
+
+    if (tripLineCoords.length >= 2) {
+      window.L.polyline(tripLineCoords, {
+        color: '#0f766e',
+        weight: 2.5,
+        opacity: 0.7,
+        dashArray: '6, 8'
+      }).addTo(routeLayerGroup);
+    }
+
+    if (tripBounds.length === 0) {
+      map.setView([20, 108], 2);
+    } else if (tripBounds.length === 1) {
+      map.setView(tripBounds[0], 4);
+    } else {
+      map.fitBounds(tripBounds, { padding: [36, 36], maxZoom: 5 });
+    }
+    setTimeout(function () { if (routeMap) routeMap.invalidateSize(); }, 80);
+
+    mapStatus.textContent = mappedTrips + ' of ' + store.trips.length + ' trip(s) on world map';
+    mapStopList.innerHTML = listHtml.join('') || '<span class="status">No trips yet.</span>';
+    btnOpenGmapsRoute.classList.add('hidden');
+  }
+
   function renderRouteMap() {
     if (mode !== 'edit' || ownerApp.classList.contains('hidden')) return;
-    if (mapFilterDay !== 'all' && mapFilterDay >= trip.days.length) mapFilterDay = 'all';
+    if (typeof mapFilterDay === 'number' && mapFilterDay >= trip.days.length) mapFilterDay = 'all';
 
-    // Day filter pills
+    // World + Day filter pills
     var pills = [
+      '<button type="button" class="day-pill' + (mapFilterDay === 'world' ? ' active' : '') + '" data-map-day="world">🌍 World</button>',
       '<button type="button" class="day-pill' + (mapFilterDay === 'all' ? ' active' : '') + '" data-map-day="all">All Days</button>'
     ];
     trip.days.forEach(function (d, idx) {
@@ -863,6 +946,11 @@
 
     routeLayerGroup.clearLayers();
     markerLookup = {};
+
+    if (mapFilterDay === 'world') {
+      renderWorldTripsMap(map);
+      return;
+    }
     var allBounds = [];
     var stopListHtml = [];
     var routeItemsForGmaps = [];
@@ -957,7 +1045,7 @@
     var btn = document.getElementById('btnLocatePins');
     var pending = [];
     trip.days.forEach(function (d, dIdx) {
-      if (mapFilterDay !== 'all' && mapFilterDay !== dIdx) return;
+      if (typeof mapFilterDay === 'number' && mapFilterDay !== dIdx) return;
       d.items.forEach(function (it) {
         if (!App.validCoord(it.lat, it.lng) && it.title && it.title.trim()) {
           // Try extracting directly from pasted Google Maps URL first
@@ -1186,11 +1274,33 @@
   mapDayPills.addEventListener('click', function (e) {
     var btn = e.target.closest('button[data-map-day]');
     if (!btn) return;
-    mapFilterDay = btn.dataset.mapDay === 'all' ? 'all' : Number(btn.dataset.mapDay);
+    var val = btn.dataset.mapDay;
+    mapFilterDay = (val === 'world' || val === 'all') ? val : Number(val);
     renderRouteMap();
   });
 
+  function switchToTripById(id) {
+    store.activeId = id;
+    trip = App.getActiveTrip(store);
+    shareState.textContent = '';
+    persist(true);
+    setMode(mode);
+  }
+
   mapStopList.addEventListener('click', function (e) {
+    var worldBtn = e.target.closest('button[data-world-trip]');
+    if (worldBtn) {
+      var targetId = worldBtn.dataset.worldTrip;
+      if (targetId !== store.activeId) {
+        switchToTripById(targetId);
+      }
+      var tripMarker = markerLookup['trip:' + targetId];
+      if (tripMarker && routeMap) {
+        routeMap.setView(tripMarker.getLatLng(), 5, { animate: true });
+        tripMarker.openPopup();
+      }
+      return;
+    }
     var btn = e.target.closest('button[data-focus-pin]');
     if (!btn) return;
     var marker = markerLookup[btn.dataset.focusPin];
@@ -1198,6 +1308,12 @@
       routeMap.setView(marker.getLatLng(), 15, { animate: true });
       marker.openPopup();
     }
+  });
+
+  document.getElementById('routeMap').addEventListener('click', function (e) {
+    var openBtn = e.target.closest('button[data-open-trip]');
+    if (!openBtn) return;
+    switchToTripById(openBtn.dataset.openTrip);
   });
 
   document.getElementById('btnLocatePins').onclick = locateMissingPins;
