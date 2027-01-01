@@ -92,6 +92,80 @@
       coords: coords
     };
   }
+
+  function haversineKm(lat1, lng1, lat2, lng2) {
+    var R = 6371;
+    var toRad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * toRad;
+    var dLng = (lng2 - lng1) * toRad;
+    var a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) *
+      Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function formatDuration(mins) {
+    var m = Math.max(1, Math.round(mins));
+    if (m < 60) return m + ' min';
+    var h = Math.floor(m / 60);
+    var rem = m % 60;
+    return rem ? (h + 'h ' + rem + 'm') : (h + 'h');
+  }
+
+  // shortcut: haversine-based speed heuristic; swap to OSRM/Google Distance Matrix if live traffic ETA is needed
+  function estimateLeg(lat1, lng1, lat2, lng2) {
+    if (!validCoord(lat1, lng1) || !validCoord(lat2, lng2)) return null;
+    var straightKm = haversineKm(lat1, lng1, lat2, lng2);
+    if (straightKm < 0.08) {
+      return { mode: 'same', icon: '📍', km: 0, mins: 0, label: 'Same area' };
+    }
+    if (straightKm >= 350) {
+      // Flight estimate: ~750 km/h cruise + 45 min takeoff/landing
+      var flightMins = (straightKm / 750) * 60 + 45;
+      return {
+        mode: 'flight',
+        icon: '✈',
+        km: Math.round(straightKm),
+        mins: Math.round(flightMins),
+        label: '✈ ~' + formatDuration(flightMins) + ' flight · ' + Math.round(straightKm).toLocaleString() + ' km'
+      };
+    }
+    if (straightKm <= 1.0) {
+      // Senior-friendly walking pace (~3.8 km/h with 1.25x street factor)
+      var walkKm = straightKm * 1.25;
+      var walkMins = Math.max(2, (walkKm / 3.8) * 60);
+      return {
+        mode: 'walk',
+        icon: '🚶',
+        km: Math.round(walkKm * 10) / 10,
+        mins: Math.round(walkMins),
+        label: '🚶 ~' + formatDuration(walkMins) + ' walk · ' + (Math.round(walkKm * 10) / 10) + ' km'
+      };
+    }
+    if (straightKm <= 25) {
+      // City driving/van (~26 km/h avg with 1.3x urban road factor)
+      var cityKm = straightKm * 1.3;
+      var cityMins = Math.max(6, (cityKm / 26) * 60);
+      return {
+        mode: 'drive',
+        icon: '🚗',
+        km: Math.round(cityKm * 10) / 10,
+        mins: Math.round(cityMins),
+        label: '🚗 ~' + formatDuration(cityMins) + ' drive · ' + (Math.round(cityKm * 10) / 10) + ' km'
+      };
+    }
+    // Intercity highway van (~62 km/h avg with 1.25x highway factor)
+    var hwyKm = straightKm * 1.25;
+    var hwyMins = (hwyKm / 62) * 60;
+    return {
+      mode: 'van',
+      icon: '🚐',
+      km: Math.round(hwyKm),
+      mins: Math.round(hwyMins),
+      label: '🚐 ~' + formatDuration(hwyMins) + ' drive · ' + Math.round(hwyKm) + ' km'
+    };
+  }
   // Builds a multi-stop Google Maps Directions URL for a day's stops
   function buildGoogleMapsRouteUrl(items) {
     var pts = [];
@@ -142,11 +216,22 @@
     ]
   };
 
+  var DEFAULT_ORIGIN = { name: 'Kuala Lumpur (KUL)', lat: 2.7456, lng: 101.7072 };
+
+  function cleanOrigin(o) {
+    if (!o || typeof o !== 'object') return null;
+    var lat = typeof o.lat === 'number' ? o.lat : parseFloat(o.lat);
+    var lng = typeof o.lng === 'number' ? o.lng : parseFloat(o.lng);
+    if (!validCoord(lat, lng)) return null;
+    return { name: typeof o.name === 'string' && o.name.trim() ? o.name.trim() : 'Home / Origin', lat: lat, lng: lng };
+  }
+
   function createBlankTrip(title) {
     var t = title || 'New Trip';
     return {
       id: makeId(),
       shareSlug: slugify(t) || ('trip-' + Date.now().toString(36)),
+      origin: clone(DEFAULT_ORIGIN),
       title: t,
       dates: '',
       group: '',
@@ -176,6 +261,7 @@
     var cleaned = {
       id: typeof data.id === 'string' && data.id.trim() ? data.id : makeId(),
       shareSlug: slug,
+      origin: cleanOrigin(data.origin) || clone(DEFAULT_ORIGIN),
       title: data.title,
       dates: typeof data.dates === 'string' ? data.dates : '',
       group: typeof data.group === 'string' ? data.group : '',
@@ -420,6 +506,7 @@
     SB_CONFIG_KEY: SB_CONFIG_KEY,
     TAGS: TAGS,
     DEFAULT_TRIP: DEFAULT_TRIP,
+    DEFAULT_ORIGIN: DEFAULT_ORIGIN,
     esc: esc,
     clone: clone,
     slugify: slugify,
@@ -430,6 +517,9 @@
     validCoord: validCoord,
     parseLatLngFromMapUrl: parseLatLngFromMapUrl,
     getTripMapSummary: getTripMapSummary,
+    haversineKm: haversineKm,
+    formatDuration: formatDuration,
+    estimateLeg: estimateLeg,
     buildGoogleMapsRouteUrl: buildGoogleMapsRouteUrl,
     createBlankTrip: createBlankTrip,
     createDefaultStore: createDefaultStore,
