@@ -605,6 +605,8 @@
   var routeLayerGroup = null;
   var mapFilterDay = 'world'; // 'world', 'all', or 0-based day index
   var markerLookup = {};
+  var osrmCache = {};
+  var routeRenderSeq = 0;
 
   function getSbConfig() {
     var baked = window.TRAVEL_SUPABASE || {};
@@ -991,13 +993,17 @@
     var missingCount = 0;
     var totalTravelMins = 0;
     var totalTravelKm = 0;
+    var renderSeq = ++routeRenderSeq;
+    var osrmJobs = [];
 
     trip.days.forEach(function (day, dIdx) {
       if (mapFilterDay !== 'all' && mapFilterDay !== dIdx) return;
       var color = DAY_COLORS[dIdx % DAY_COLORS.length];
       var dayCoords = [];
+      var dayLegKeys = [];
       var seq = 0;
       var prevCoord = null;
+      var hasFlightJump = false;
 
       day.items.forEach(function (it, iIdx) {
         if (!it.title && !it.mapUrl) return;
@@ -1009,12 +1015,17 @@
           mappedCount += 1;
           var ll = [it.lat, it.lng];
           var leg = prevCoord ? App.estimateLeg(prevCoord[0], prevCoord[1], it.lat, it.lng) : null;
-          if (leg && leg.mins > 0) {
-            totalTravelMins += leg.mins;
-            totalTravelKm += leg.km;
-            stopListHtml.push('<div class="map-leg-row">↓ ' + App.esc(leg.label) + '</div>');
-          } else if (leg && leg.mode === 'same') {
-            stopListHtml.push('<div class="map-leg-row" style="color:#59636e">↓ Same location</div>');
+          if (leg && leg.mode === 'flight') hasFlightJump = true;
+          if (prevCoord) {
+            var legId = 'leg-' + dIdx + '-' + dayLegKeys.length;
+            dayLegKeys.push(legId);
+            if (leg && leg.mins > 0) {
+              totalTravelMins += leg.mins;
+              totalTravelKm += leg.km;
+              stopListHtml.push('<div class="map-leg-row" id="' + legId + '">↓ ' + App.esc(leg.label) + '</div>');
+            } else if (leg && leg.mode === 'same') {
+              stopListHtml.push('<div class="map-leg-row" id="' + legId + '" style="color:#59636e">↓ Same location</div>');
+            }
           }
           prevCoord = ll;
           dayCoords.push(ll);
@@ -1067,12 +1078,15 @@
       });
 
       if (dayCoords.length >= 2) {
-        window.L.polyline(dayCoords, {
+        var fallbackLine = window.L.polyline(dayCoords, {
           color: color,
           weight: 3.5,
-          opacity: 0.85,
-          dashArray: mapFilterDay === 'all' ? '6, 6' : null
+          opacity: 0.75,
+          dashArray: '6, 6'
         }).addTo(routeLayerGroup);
+        if (!hasFlightJump) {
+          osrmJobs.push({ coords: dayCoords, color: color, fallbackLine: fallbackLine, legIds: dayLegKeys });
+        }
       }
     });
 
@@ -1095,6 +1109,55 @@
       btnOpenGmapsRoute.classList.remove('hidden');
     } else {
       btnOpenGmapsRoute.classList.add('hidden');
+    }
+
+    // Upgrade to real road-following routes & road ETAs via free public OSRM (zero API key!)
+    if (osrmJobs.length) {
+      enhanceWithRoadRoutes(osrmJobs, renderSeq, mappedCount, missingCount);
+    }
+  }
+
+  async function enhanceWithRoadRoutes(jobs, seq, mappedCount, missingCount) {
+    var roadMins = 0;
+    var roadKm = 0;
+    var gotAnyRoad = false;
+
+    for (var i = 0; i < jobs.length; i++) {
+      if (seq !== routeRenderSeq) return;
+      var job = jobs[i];
+      var coordParam = job.coords.map(function (c) { return c[1].toFixed(5) + ',' + c[0].toFixed(5); }).join(';');
+      var parsed = osrmCache[coordParam];
+      if (!parsed) {
+        try {
+          var res = await fetch('https://router.project-osrm.org/route/v1/driving/' + coordParam + '?overview=full&geometries=geojson');
+          if (res.ok) {
+            parsed = App.parseOsrmRoute(await res.json());
+            if (parsed) osrmCache[coordParam] = parsed;
+          }
+        } catch (e) { /* keep instant heuristic fallback */ }
+      }
+      if (seq !== routeRenderSeq || !parsed) continue;
+      gotAnyRoad = true;
+      if (job.fallbackLine && routeLayerGroup) routeLayerGroup.removeLayer(job.fallbackLine);
+      if (parsed.coords.length >= 2 && routeLayerGroup) {
+        window.L.polyline(parsed.coords, {
+          color: job.color,
+          weight: 4,
+          opacity: 0.88
+        }).addTo(routeLayerGroup);
+      }
+      parsed.legs.forEach(function (leg, lIdx) {
+        roadMins += leg.mins;
+        roadKm += leg.km;
+        var el = document.getElementById(job.legIds[lIdx]);
+        if (el) el.textContent = '↓ ' + leg.label;
+      });
+    }
+
+    if (seq === routeRenderSeq && gotAnyRoad) {
+      mapStatus.textContent =
+        mappedCount + ' pinned' + (missingCount ? ' · ' + missingCount + ' unpinned' : '') +
+        ' · Road route: ' + App.formatDuration(roadMins) + ' (' + Math.round(roadKm) + ' km)';
     }
   }
 
