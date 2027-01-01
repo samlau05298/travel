@@ -72,6 +72,26 @@
     return validCoord(lat, lng) ? { lat: lat, lng: lng } : null;
   }
 
+  // Summarizes a trip's pinned coordinates for the owner-only World Map view
+  function getTripMapSummary(trip) {
+    var coords = [];
+    (trip.days || []).forEach(function (d) {
+      (d.items || []).forEach(function (it) {
+        if (validCoord(it.lat, it.lng)) {
+          coords.push([it.lat, it.lng]);
+        }
+      });
+    });
+    if (!coords.length) return { count: 0, center: null, coords: [] };
+    var latSum = 0;
+    var lngSum = 0;
+    coords.forEach(function (c) { latSum += c[0]; lngSum += c[1]; });
+    return {
+      count: coords.length,
+      center: [latSum / coords.length, lngSum / coords.length],
+      coords: coords
+    };
+  }
   // Builds a multi-stop Google Maps Directions URL for a day's stops
   function buildGoogleMapsRouteUrl(items) {
     var pts = [];
@@ -409,6 +429,7 @@
     buildShareUrl: buildShareUrl,
     validCoord: validCoord,
     parseLatLngFromMapUrl: parseLatLngFromMapUrl,
+    getTripMapSummary: getTripMapSummary,
     buildGoogleMapsRouteUrl: buildGoogleMapsRouteUrl,
     createBlankTrip: createBlankTrip,
     createDefaultStore: createDefaultStore,
