@@ -1,0 +1,373 @@
+// Travel Planner core logic (shared by index.html and test.js)
+// NOTE: Publicly hosted on GitHub Pages — keep zero personal/private booking data here.
+(function (root) {
+  'use strict';
+
+  var STORAGE_KEY = 'sam_travel_planner_v2';
+  var LEGACY_STORAGE_KEY = 'sam_travel_planner_v1';
+  var SB_CONFIG_KEY = 'travel_sb_config_v1';
+  var TAGS = ['Sight', 'Food', 'Transport', 'Hotel', 'Rest', 'Shopping', 'Tip'];
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function slugify(str) {
+    var s = String(str || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return s;
+  }
+
+  function makeId() {
+    return 'trip_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function makeGoogleMapsUrl(query) {
+    var q = String(query || '').trim();
+    if (!q) return '';
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+  }
+
+  function safeHttpUrl(url) {
+    var s = String(url || '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) return s;
+    return '';
+  }
+
+  function buildShareUrl(baseUrl, slug) {
+    var cleanSlug = slugify(slug);
+    if (!cleanSlug) return '';
+    var base = String(baseUrl || '').split('?')[0].split('#')[0];
+    return base + '?trip=' + encodeURIComponent(cleanSlug);
+  }
+
+  var DEFAULT_TRIP = {
+    shareSlug: 'sample-trip',
+    title: 'Sample Trip Itinerary',
+    dates: 'Day 1 – Day 2',
+    group: 'Travelers',
+    logistics: 'Flight & hotel summary (visible to friends/clients)',
+    privateNotes: 'Private notes (owner only — never shown or published to client links).',
+    reminders: [
+      'Carry passports and travel essentials'
+    ],
+    days: [
+      {
+        title: 'Day 1: Arrival',
+        note: 'Easy arrival pace.',
+        privateNote: 'Private day note (owner only).',
+        items: [
+          {
+            time: '10:00 AM',
+            tag: 'Sight',
+            title: 'First Stop',
+            note: 'Add food, transport, or accessibility tips here.',
+            mapUrl: makeGoogleMapsUrl('Guangzhou China')
+          }
+        ]
+      }
+    ]
+  };
+
+  function createBlankTrip(title) {
+    var t = title || 'New Trip';
+    return {
+      id: makeId(),
+      shareSlug: slugify(t) || ('trip-' + Date.now().toString(36)),
+      title: t,
+      dates: '',
+      group: '',
+      logistics: '',
+      privateNotes: '',
+      reminders: [''],
+      days: [{ title: 'Day 1', note: '', privateNote: '', items: [{ time: '9:00 AM', tag: 'Sight', title: '', note: '', mapUrl: '' }] }]
+    };
+  }
+
+  function createDefaultStore() {
+    var first = clone(DEFAULT_TRIP);
+    first.id = makeId();
+    return { activeId: first.id, trips: [first] };
+  }
+
+  function validateTrip(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      return { ok: false, error: 'File must contain a trip object.' };
+    }
+    if (typeof data.title !== 'string' || !Array.isArray(data.days)) {
+      return { ok: false, error: 'Missing required "title" or "days" list.' };
+    }
+    var slug = typeof data.shareSlug === 'string' && slugify(data.shareSlug)
+      ? slugify(data.shareSlug)
+      : (slugify(data.title) || ('trip-' + Date.now().toString(36)));
+    var cleaned = {
+      id: typeof data.id === 'string' && data.id.trim() ? data.id : makeId(),
+      shareSlug: slug,
+      title: data.title,
+      dates: typeof data.dates === 'string' ? data.dates : '',
+      group: typeof data.group === 'string' ? data.group : '',
+      logistics: typeof data.logistics === 'string' ? data.logistics : '',
+      privateNotes: typeof data.privateNotes === 'string' ? data.privateNotes : '',
+      reminders: Array.isArray(data.reminders)
+        ? data.reminders.map(function (r) { return String(r || ''); })
+        : [],
+      days: data.days.map(function (d, idx) {
+        var day = d && typeof d === 'object' ? d : {};
+        return {
+          title: typeof day.title === 'string' ? day.title : 'Day ' + (idx + 1),
+          note: typeof day.note === 'string' ? day.note : '',
+          privateNote: typeof day.privateNote === 'string' ? day.privateNote : '',
+          items: Array.isArray(day.items)
+            ? day.items.map(function (it) {
+                var item = it && typeof it === 'object' ? it : {};
+                return {
+                  time: typeof item.time === 'string' ? item.time : '',
+                  tag: TAGS.indexOf(item.tag) >= 0 ? item.tag : 'Sight',
+                  title: typeof item.title === 'string' ? item.title : '',
+                  note: typeof item.note === 'string' ? item.note : '',
+                  mapUrl: typeof item.mapUrl === 'string' ? item.mapUrl : ''
+                };
+              })
+            : []
+        };
+      })
+    };
+    return { ok: true, trip: cleaned };
+  }
+
+  // Validates a multi-trip store JSON ({ trips: [...] }) OR wraps a single-trip JSON.
+  function validateStore(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      return { ok: false, error: 'Invalid trip backup file.' };
+    }
+    if (Array.isArray(data.trips)) {
+      var trips = [];
+      var seen = {};
+      for (var i = 0; i < data.trips.length; i++) {
+        var check = validateTrip(data.trips[i]);
+        if (!check.ok) return { ok: false, error: 'Trip #' + (i + 1) + ': ' + check.error };
+        if (seen[check.trip.id]) check.trip.id = makeId();
+        seen[check.trip.id] = true;
+        trips.push(check.trip);
+      }
+      if (!trips.length) trips.push(createBlankTrip('New Trip'));
+      var activeId = typeof data.activeId === 'string' && seen[data.activeId] ? data.activeId : trips[0].id;
+      return { ok: true, kind: 'store', store: { activeId: activeId, trips: trips } };
+    }
+    var single = validateTrip(data);
+    if (single.ok) {
+      return { ok: true, kind: 'trip', trip: single.trip };
+    }
+    return { ok: false, error: single.error };
+  }
+
+  function getActiveTrip(store) {
+    for (var i = 0; i < store.trips.length; i++) {
+      if (store.trips[i].id === store.activeId) return store.trips[i];
+    }
+    store.activeId = store.trips[0].id;
+    return store.trips[0];
+  }
+
+  function duplicateTrip(trip) {
+    var copy = clone(trip);
+    copy.id = makeId();
+    copy.title = (trip.title || 'Trip') + ' (Copy)';
+    copy.shareSlug = (slugify(trip.shareSlug || trip.title) || 'trip') + '-copy';
+    return copy;
+  }
+
+  function deleteTripFromStore(store, id) {
+    var remaining = store.trips.filter(function (t) { return t.id !== id; });
+    if (!remaining.length) remaining.push(createBlankTrip('New Trip'));
+    store.trips = remaining;
+    if (store.activeId === id || !remaining.some(function (t) { return t.id === store.activeId; })) {
+      store.activeId = remaining[0].id;
+    }
+    return store;
+  }
+
+  // Strips all owner-only fields so shared/exported client data NEVER contains private info.
+  function sanitizeForClient(trip) {
+    return {
+      title: trip.title || 'Travel Itinerary',
+      dates: trip.dates || '',
+      group: trip.group || '',
+      logistics: trip.logistics || '',
+      reminders: (trip.reminders || []).filter(function (r) { return String(r).trim() !== ''; }),
+      days: (trip.days || []).map(function (d) {
+        return {
+          title: d.title || '',
+          note: d.note || '',
+          items: (d.items || []).map(function (it) {
+            return {
+              time: it.time || '',
+              tag: it.tag || 'Sight',
+              title: it.title || '',
+              note: it.note || '',
+              mapUrl: safeHttpUrl(it.mapUrl)
+            };
+          })
+        };
+      })
+    };
+  }
+
+  function renderReadOnlyBody(trip) {
+    var pub = sanitizeForClient(trip);
+    var html = [];
+
+    html.push('<header class="ro-header">');
+    html.push('<h1>' + esc(pub.title) + '</h1>');
+    html.push('<div class="ro-meta">');
+    if (pub.dates) html.push('<span><strong>Dates:</strong> ' + esc(pub.dates) + '</span>');
+    if (pub.group) html.push('<span><strong>Group:</strong> ' + esc(pub.group) + '</span>');
+    html.push('</div>');
+    if (pub.logistics) {
+      html.push('<p class="ro-logistics">' + esc(pub.logistics) + '</p>');
+    }
+    html.push('</header>');
+
+    if (pub.reminders.length) {
+      html.push('<section class="ro-card ro-reminders">');
+      html.push('<h2>Travel Reminders</h2><ul>');
+      pub.reminders.forEach(function (r) {
+        html.push('<li>' + esc(r) + '</li>');
+      });
+      html.push('</ul></section>');
+    }
+
+    pub.days.forEach(function (day) {
+      html.push('<section class="ro-card ro-day">');
+      html.push('<h2>' + esc(day.title) + '</h2>');
+      if (day.note) html.push('<p class="ro-day-note">' + esc(day.note) + '</p>');
+      if (day.items.length) {
+        html.push('<div class="ro-items">');
+        day.items.forEach(function (it) {
+          var tagClass = 'tag-' + String(it.tag || 'Sight').toLowerCase();
+          var mapLink = it.mapUrl
+            ? '<a class="map-link" href="' + esc(it.mapUrl) + '" target="_blank" rel="noopener noreferrer">📍 Google Maps</a>'
+            : '';
+          html.push('<div class="ro-item">');
+          html.push('<div class="ro-time">' + esc(it.time) + '</div>');
+          html.push('<div class="ro-detail">');
+          html.push(
+            '<div class="ro-item-head">' +
+              '<span class="ro-item-title">' + esc(it.title) + '</span>' +
+              '<span class="tag ' + tagClass + '">' + esc(it.tag) + '</span>' +
+              mapLink +
+            '</div>'
+          );
+          if (it.note) html.push('<p class="ro-item-note">' + esc(it.note) + '</p>');
+          html.push('</div></div>');
+        });
+        html.push('</div>');
+      }
+      html.push('</section>');
+    });
+
+    return html.join('\n');
+  }
+
+  // Builds a standalone read-only HTML file for offline sharing.
+  function exportReadOnlyHtml(trip) {
+    var pub = sanitizeForClient(trip);
+    var body = renderReadOnlyBody(pub);
+    var safeTitle = esc(pub.title);
+
+    return (
+      '<!DOCTYPE html>\n' +
+      '<html lang="en">\n' +
+      '<head>\n' +
+      '<meta charset="UTF-8">\n' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+      '<meta name="robots" content="noindex, nofollow">\n' +
+      '<title>' + safeTitle + ' — Itinerary</title>\n' +
+      '<style>\n' +
+      ':root{--bg:#f8f7f4;--card:#fff;--text:#1f2328;--muted:#59636e;--border:#e5e2dc;--accent:#0f766e;--fs:16px}\n' +
+      '*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:var(--fs)/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:20px 14px 48px}\n' +
+      'body.large-text{--fs:19px}\n' +
+      '.wrap{max-width:780px;margin:0 auto}\n' +
+      '.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}\n' +
+      '.badge{font-size:12px;font-weight:600;color:var(--accent);background:#e6f4f1;padding:4px 10px;border-radius:999px}\n' +
+      '.bar-actions{display:flex;gap:8px}\n' +
+      'button{font:14px/1 inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer}\n' +
+      'button:hover{background:#f1efea}\n' +
+      '.ro-header{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:16px}\n' +
+      '.ro-header h1{margin:0 0 10px;font-size:1.65em;line-height:1.25}\n' +
+      '.ro-meta{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--muted);font-size:.95em}\n' +
+      '.ro-logistics{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border);font-size:.95em}\n' +
+      '.ro-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:14px}\n' +
+      '.ro-card h2{margin:0 0 8px;font-size:1.2em;color:var(--accent)}\n' +
+      '.ro-reminders ul{margin:8px 0 0;padding-left:20px}.ro-reminders li{margin:6px 0}\n' +
+      '.ro-day-note{margin:0 0 14px;color:var(--muted);font-size:.95em}\n' +
+      '.ro-items{display:flex;flex-direction:column;gap:12px}\n' +
+      '.ro-item{display:grid;grid-template-columns:115px 1fr;gap:12px;padding-top:12px;border-top:1px solid #f0ede7}\n' +
+      '.ro-item:first-child{border-top:none;padding-top:0}\n' +
+      '.ro-time{font-weight:600;color:var(--muted);font-size:.9em;padding-top:2px}\n' +
+      '.ro-item-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n' +
+      '.ro-item-title{font-weight:600;font-size:1.02em}\n' +
+      '.ro-item-note{margin:4px 0 0;color:#424a53;font-size:.95em}\n' +
+      '.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#eef2f6;color:#334155}\n' +
+      '.tag-food{background:#fef3c7;color:#92400e}.tag-sight{background:#e0f2fe;color:#075985}\n' +
+      '.tag-transport{background:#ede9fe;color:#5b21b6}.tag-hotel{background:#ffedd5;color:#9a3412}\n' +
+      '.tag-rest{background:#dcfce7;color:#166534}.tag-shopping{background:#fce7f3;color:#9d174d}.tag-tip{background:#f3f4f6;color:#374151}\n' +
+      '.map-link{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;color:#0f766e;background:#e6f4f1;padding:2px 9px;border-radius:999px;text-decoration:none}\n' +
+      '.map-link:hover{background:#ccebe4;text-decoration:underline}\n' +
+      '@media(max-width:560px){.ro-item{grid-template-columns:1fr;gap:4px}}\n' +
+      '@media print{body{background:#fff;padding:0}.bar{display:none}.ro-card,.ro-header{break-inside:avoid;border-color:#d0d7de}}\n' +
+      '</style>\n' +
+      '</head>\n' +
+      '<body>\n' +
+      '<div class="wrap">\n' +
+      '<div class="bar">\n' +
+      '  <span class="badge">Read-Only Itinerary</span>\n' +
+      '  <div class="bar-actions">\n' +
+      '    <button type="button" onclick="document.body.classList.toggle(\'large-text\')">A / A+ Text Size</button>\n' +
+      '    <button type="button" onclick="window.print()">Print / PDF</button>\n' +
+      '  </div>\n' +
+      '</div>\n' +
+      body + '\n' +
+      '</div>\n' +
+      '</body>\n' +
+      '</html>\n'
+    );
+  }
+
+  root.TravelApp = {
+    STORAGE_KEY: STORAGE_KEY,
+    LEGACY_STORAGE_KEY: LEGACY_STORAGE_KEY,
+    SB_CONFIG_KEY: SB_CONFIG_KEY,
+    TAGS: TAGS,
+    DEFAULT_TRIP: DEFAULT_TRIP,
+    esc: esc,
+    clone: clone,
+    slugify: slugify,
+    makeId: makeId,
+    makeGoogleMapsUrl: makeGoogleMapsUrl,
+    safeHttpUrl: safeHttpUrl,
+    buildShareUrl: buildShareUrl,
+    createBlankTrip: createBlankTrip,
+    createDefaultStore: createDefaultStore,
+    validateTrip: validateTrip,
+    validateStore: validateStore,
+    getActiveTrip: getActiveTrip,
+    duplicateTrip: duplicateTrip,
+    deleteTripFromStore: deleteTripFromStore,
+    sanitizeForClient: sanitizeForClient,
+    renderReadOnlyBody: renderReadOnlyBody,
+    exportReadOnlyHtml: exportReadOnlyHtml
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
