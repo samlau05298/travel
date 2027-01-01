@@ -53,6 +53,47 @@
     return base + '?trip=' + encodeURIComponent(cleanSlug);
   }
 
+  function validCoord(lat, lng) {
+    return (
+      typeof lat === 'number' && typeof lng === 'number' &&
+      isFinite(lat) && isFinite(lng) &&
+      lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180
+    );
+  }
+
+  // Extracts lat/lng if pasted from a Google Maps URL (@lat,lng or q=lat,lng)
+  function parseLatLngFromMapUrl(url) {
+    var s = String(url || '');
+    var m = s.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/) ||
+            s.match(/[?&](?:q|query|ll)=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
+    if (!m) return null;
+    var lat = parseFloat(m[1]);
+    var lng = parseFloat(m[2]);
+    return validCoord(lat, lng) ? { lat: lat, lng: lng } : null;
+  }
+
+  // Builds a multi-stop Google Maps Directions URL for a day's stops
+  function buildGoogleMapsRouteUrl(items) {
+    var pts = [];
+    (items || []).forEach(function (it) {
+      if (validCoord(it.lat, it.lng)) {
+        pts.push(it.lat + ',' + it.lng);
+      } else if (it.title && String(it.title).trim()) {
+        pts.push(String(it.title).trim());
+      }
+    });
+    if (pts.length < 2) return '';
+    // Google Maps web directions supports origin + destination + up to 9 waypoints
+    var limited = pts.slice(0, 11);
+    var url = 'https://www.google.com/maps/dir/?api=1' +
+      '&origin=' + encodeURIComponent(limited[0]) +
+      '&destination=' + encodeURIComponent(limited[limited.length - 1]);
+    if (limited.length > 2) {
+      url += '&waypoints=' + encodeURIComponent(limited.slice(1, -1).join('|'));
+    }
+    return url;
+  }
+
   var DEFAULT_TRIP = {
     shareSlug: 'sample-trip',
     title: 'Sample Trip Itinerary',
@@ -132,13 +173,20 @@
           items: Array.isArray(day.items)
             ? day.items.map(function (it) {
                 var item = it && typeof it === 'object' ? it : {};
-                return {
+                var lat = typeof item.lat === 'number' ? item.lat : parseFloat(item.lat);
+                var lng = typeof item.lng === 'number' ? item.lng : parseFloat(item.lng);
+                var cleanItem = {
                   time: typeof item.time === 'string' ? item.time : '',
                   tag: TAGS.indexOf(item.tag) >= 0 ? item.tag : 'Sight',
                   title: typeof item.title === 'string' ? item.title : '',
                   note: typeof item.note === 'string' ? item.note : '',
                   mapUrl: typeof item.mapUrl === 'string' ? item.mapUrl : ''
                 };
+                if (validCoord(lat, lng)) {
+                  cleanItem.lat = lat;
+                  cleanItem.lng = lng;
+                }
+                return cleanItem;
               })
             : []
         };
@@ -359,6 +407,9 @@
     makeGoogleMapsUrl: makeGoogleMapsUrl,
     safeHttpUrl: safeHttpUrl,
     buildShareUrl: buildShareUrl,
+    validCoord: validCoord,
+    parseLatLngFromMapUrl: parseLatLngFromMapUrl,
+    buildGoogleMapsRouteUrl: buildGoogleMapsRouteUrl,
     createBlankTrip: createBlankTrip,
     createDefaultStore: createDefaultStore,
     validateTrip: validateTrip,
