@@ -1,1 +1,1019 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Travel Itineraries</title><style>body{font:16px/1.6 -apple-system,sans-serif;background:#f8f7f4;color:#1f2328;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px}.box{background:#fff;border:1px solid #e5e2dc;border-radius:14px;padding:28px;max-width:420px;text-align:center}h1{margin:0 0 8px;font-size:1.3em;color:#0f766e}p{margin:0;color:#59636e}</style></head><body><div class="box"><h1>Travel Itineraries</h1><p>Please open the direct trip link shared with you.</p></div></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Travel">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Travel Planner</title>
+<style>
+  :root {
+    --bg: #f6f5f0;
+    --card: #ffffff;
+    --text: #1f2328;
+    --muted: #59636e;
+    --border: #e2dfd7;
+    --accent: #0f766e;
+    --accent-soft: #e6f4f1;
+    --private-bg: #fffbeb;
+    --private-border: #f5d061;
+    --private-text: #854d0e;
+    --danger: #b91c1c;
+    --fs: 15px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: var(--fs)/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: 64px;
+  }
+  body.large-text { --fs: 18px; }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+  }
+  .topbar-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .mode-switch {
+    display: inline-flex;
+    background: #eceae3;
+    padding: 3px;
+    border-radius: 10px;
+    gap: 2px;
+  }
+  .mode-switch button {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .mode-switch button.active {
+    background: #fff;
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .toolbar-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    font: 13px/1 inherit;
+    font-weight: 500;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .btn:hover { background: #f2f0ea; }
+  .btn:disabled { opacity: 0.55; cursor: wait; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #0d635c; }
+  .btn-danger { color: var(--danger); }
+  .btn-sm { padding: 6px 9px; font-size: 12px; }
+  .btn-block { width: 100%; padding: 11px; font-size: 14px; font-weight: 600; }
+  .status { font-size: 12px; color: var(--muted); margin-left: 4px; }
+
+  .wrap { max-width: 900px; margin: 18px auto 0; padding: 0 16px; }
+  .auth-wrap { max-width: 440px; margin: 48px auto; padding: 0 16px; }
+  .auth-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 24px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+  }
+  .auth-card h1 { margin: 0 0 6px; font-size: 1.4em; color: var(--accent); }
+  .auth-sub { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+  .err-msg {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  .trip-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .trip-bar label { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .trip-bar select { flex: 1; min-width: 210px; font-weight: 600; }
+
+  .share-card {
+    background: var(--accent-soft);
+    border: 1px solid #b9e2da;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .share-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .share-title { font-size: 13px; font-weight: 700; color: var(--accent); }
+  .share-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .share-row input { flex: 1; min-width: 170px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  .share-url-preview {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #115e59;
+    word-break: break-all;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 1.08em; color: var(--accent); }
+
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  input[type="text"], input[type="email"], input[type="password"], input[type="url"], textarea, select {
+    width: 100%;
+    font: inherit;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+  }
+  textarea { resize: vertical; min-height: 68px; }
+  input:focus, textarea:focus, select:focus {
+    outline: 2px solid rgba(15, 118, 110, 0.25);
+    border-color: var(--accent);
+  }
+
+  .private-box {
+    background: var(--private-bg);
+    border: 1px solid var(--private-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .private-label { display: inline-block; font-size: 12px; font-weight: 700; color: var(--private-text); margin-bottom: 6px; }
+  .private-box textarea { background: #fffdf5; border-color: #ecd17b; }
+
+  .reminder-row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .day-header { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .day-header input { font-weight: 700; font-size: 1.05em; }
+
+  .stop-row {
+    border: 1px solid #ece9e1;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+    background: #fcfbf8;
+  }
+  .stop-top {
+    display: grid;
+    grid-template-columns: 120px 120px 1fr auto;
+    gap: 6px;
+    margin-bottom: 6px;
+    align-items: center;
+  }
+  .stop-controls { display: flex; gap: 4px; }
+  .stop-map-row { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+  .stop-map-row input { font-size: 13px; }
+  .row-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; flex-wrap: wrap; gap: 8px; }
+
+  /* Read-Only View & Client Share View */
+  .preview-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .client-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .badge { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; }
+  .ro-header { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 16px; }
+  .ro-header h1 { margin: 0 0 10px; font-size: 1.65em; line-height: 1.25; }
+  .ro-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); font-size: 0.95em; }
+  .ro-logistics { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.95em; }
+  .ro-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; margin-bottom: 14px; }
+  .ro-card h2 { margin: 0 0 8px; font-size: 1.2em; color: var(--accent); }
+  .ro-reminders ul { margin: 8px 0 0; padding-left: 20px; }
+  .ro-reminders li { margin: 6px 0; }
+  .ro-day-note { margin: 0 0 14px; color: var(--muted); font-size: 0.95em; }
+  .ro-items { display: flex; flex-direction: column; gap: 12px; }
+  .ro-item { display: grid; grid-template-columns: 115px 1fr; gap: 12px; padding-top: 12px; border-top: 1px solid #f0ede7; }
+  .ro-item:first-child { border-top: none; padding-top: 0; }
+  .ro-time { font-weight: 600; color: var(--muted); font-size: 0.9em; padding-top: 2px; }
+  .ro-item-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ro-item-title { font-weight: 600; font-size: 1.02em; }
+  .ro-item-note { margin: 4px 0 0; color: #424a53; font-size: 0.95em; }
+  .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #eef2f6; color: #334155; }
+  .tag-food { background: #fef3c7; color: #92400e; }
+  .tag-sight { background: #e0f2fe; color: #075985; }
+  .tag-transport { background: #ede9fe; color: #5b21b6; }
+  .tag-hotel { background: #ffedd5; color: #9a3412; }
+  .tag-rest { background: #dcfce7; color: #166534; }
+  .tag-shopping { background: #fce7f3; color: #9d174d; }
+  .tag-tip { background: #f3f4f6; color: #374151; }
+  .map-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #0f766e;
+    background: #e6f4f1;
+    padding: 2px 9px;
+    border-radius: 999px;
+    text-decoration: none;
+  }
+  .map-link:hover { background: #ccebe4; text-decoration: underline; }
+
+  .hidden { display: none !important; }
+  #printView { display: none; }
+
+  @media (max-width: 680px) {
+    .field-grid { grid-template-columns: 1fr; }
+    .stop-top { grid-template-columns: 1fr 1fr; }
+    .stop-top input.stop-title { grid-column: 1 / -1; }
+    .ro-item { grid-template-columns: 1fr; gap: 4px; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .topbar, .client-bar, #authScreen, #setupScreen, #tripBar, #shareCard, #editorView, #previewView { display: none !important; }
+    #printView { display: block !important; max-width: 100%; margin: 0; padding: 0; }
+    .ro-card, .ro-header { break-inside: avoid; border-color: #d0d7de; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1. Client Shared Read-Only View (?trip=slug — ZERO login required) -->
+<main id="clientScreen" class="wrap hidden">
+  <div class="client-bar">
+    <span class="badge">Read-Only Itinerary</span>
+    <div class="toolbar-actions">
+      <button id="btnClientTextSize" class="btn" type="button">A / A+ Text Size</button>
+      <button id="btnClientPrint" class="btn" type="button">Print / PDF</button>
+    </div>
+  </div>
+  <div id="clientBody"></div>
+</main>
+
+<!-- 2. Supabase Cloud Setup Screen (shown if URL/Key not configured yet) -->
+<section id="setupScreen" class="auth-wrap hidden">
+  <div class="auth-card">
+    <h1>Connect Cloud Sync</h1>
+    <p class="auth-sub">Paste your existing Supabase Project URL and Publishable/Anon Key (same as Wanderer Production). Your friends &amp; clients will NOT need to log in.</p>
+    <div id="setupErr" class="err-msg hidden"></div>
+    <form id="setupForm">
+      <div class="field">
+        <label for="sbUrl">Supabase Project URL</label>
+        <input id="sbUrl" type="url" required placeholder="https://xxxxx.supabase.co">
+      </div>
+      <div class="field">
+        <label for="sbKey">Supabase Publishable / Anon Key</label>
+        <input id="sbKey" type="text" required placeholder="sb_publishable_... or eyJ...">
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Connect &amp; Continue</button>
+    </form>
+  </div>
+</section>
+
+<!-- 3. Owner Login Screen (same Email + Password as Wanderer Production) -->
+<section id="authScreen" class="auth-wrap hidden">
+  <div class="auth-card">
+    <h1>Travel Planner</h1>
+    <p class="auth-sub">Owner sign in (phone or laptop). Friends &amp; clients open shared trip links with no login.</p>
+    <div id="authErr" class="err-msg hidden"></div>
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" required autocomplete="username" placeholder="you@gmail.com">
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" required autocomplete="current-password">
+      </div>
+      <button id="btnLoginSubmit" class="btn btn-primary btn-block" type="submit">Sign In</button>
+    </form>
+    <button id="btnReconfig" class="btn btn-sm btn-block" type="button" style="margin-top:10px">Change Supabase URL / Key</button>
+  </div>
+</section>
+
+<!-- 4. Owner App (shown ONLY after sign-in, or locally via file://) -->
+<div id="ownerApp" class="hidden">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="mode-switch" role="tablist" aria-label="View mode">
+        <button id="tabEdit" class="active" type="button">Edit (Owner)</button>
+        <button id="tabPreview" type="button">Client Preview</button>
+      </div>
+      <div class="toolbar-actions">
+        <button id="btnSyncSave" class="btn btn-primary hidden" type="button">Save Cloud</button>
+        <button id="btnExportHtml" class="btn" type="button">Export HTML</button>
+        <button id="btnPrint" class="btn" type="button">Print / PDF</button>
+        <button id="btnSaveJson" class="btn" type="button">Backup JSON</button>
+        <button id="btnLoadJson" class="btn" type="button">Import JSON</button>
+        <button id="btnSignOut" class="btn btn-danger hidden" type="button">Sign Out</button>
+        <span id="saveStatus" class="status">Ready</span>
+        <input id="fileInput" type="file" accept=".json,application/json" class="hidden">
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <div id="tripBar" class="trip-bar">
+      <label for="tripSelect">My Trips (<span id="tripCount">1</span>)</label>
+      <select id="tripSelect" aria-label="Select trip"></select>
+      <button id="btnNewTrip" class="btn btn-sm" type="button">+ New Trip</button>
+      <button id="btnDupTrip" class="btn btn-sm" type="button">Duplicate</button>
+      <button id="btnDelTrip" class="btn btn-sm btn-danger" type="button">Delete Trip</button>
+    </div>
+
+    <div id="shareCard" class="share-card hidden">
+      <div class="share-head">
+        <span class="share-title">Client Read-Only Link (No Login Needed)</span>
+        <span id="shareState" class="status"></span>
+      </div>
+      <div class="share-row">
+        <input id="shareSlugInput" type="text" placeholder="guangzhou-jan-2027" aria-label="Share link slug">
+        <button id="btnPublish" class="btn btn-primary btn-sm" type="button">Save &amp; Publish Link</button>
+        <button id="btnCopyLink" class="btn btn-sm" type="button">Copy Link</button>
+        <button id="btnUnpublish" class="btn btn-sm btn-danger" type="button">Unpublish</button>
+      </div>
+      <div id="shareUrlPreview" class="share-url-preview"></div>
+    </div>
+
+    <div id="editorView"></div>
+    <div id="previewView" class="hidden"></div>
+  </main>
+</div>
+
+<div id="printView"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="./supabase-config.js"></script>
+<script src="./app.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var App = window.TravelApp;
+  var params = new URLSearchParams(window.location.search);
+  var sharedSlug = App.slugify(params.get('trip') || '');
+  var isLocalFile = window.location.protocol === 'file:';
+
+  var sb = null;
+  var currentUser = null;
+  var mode = 'edit';
+  var store = App.createDefaultStore();
+  var trip = App.getActiveTrip(store);
+  var cloudSaveTimer = null;
+
+  var clientScreen = document.getElementById('clientScreen');
+  var clientBody = document.getElementById('clientBody');
+  var setupScreen = document.getElementById('setupScreen');
+  var authScreen = document.getElementById('authScreen');
+  var ownerApp = document.getElementById('ownerApp');
+  var tripBar = document.getElementById('tripBar');
+  var shareCard = document.getElementById('shareCard');
+  var shareSlugInput = document.getElementById('shareSlugInput');
+  var shareUrlPreview = document.getElementById('shareUrlPreview');
+  var shareState = document.getElementById('shareState');
+  var tripSelect = document.getElementById('tripSelect');
+  var tripCount = document.getElementById('tripCount');
+  var editorView = document.getElementById('editorView');
+  var previewView = document.getElementById('previewView');
+  var printView = document.getElementById('printView');
+  var tabEdit = document.getElementById('tabEdit');
+  var tabPreview = document.getElementById('tabPreview');
+  var saveStatus = document.getElementById('saveStatus');
+  var fileInput = document.getElementById('fileInput');
+  var btnSyncSave = document.getElementById('btnSyncSave');
+  var btnSignOut = document.getElementById('btnSignOut');
+
+  function getSbConfig() {
+    var baked = window.TRAVEL_SUPABASE || {};
+    if (baked.url && baked.anonKey) {
+      return { url: String(baked.url).trim(), anonKey: String(baked.anonKey).trim(), baked: true };
+    }
+    try {
+      var saved = JSON.parse(localStorage.getItem(App.SB_CONFIG_KEY) || 'null');
+      if (saved && saved.url && saved.anonKey) {
+        return { url: String(saved.url).trim(), anonKey: String(saved.anonKey).trim(), baked: false };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function initSupabase() {
+    var cfg = getSbConfig();
+    if (!cfg || !window.supabase || !window.supabase.createClient) return null;
+    sb = window.supabase.createClient(cfg.url, cfg.anonKey);
+    return sb;
+  }
+
+  function showOnly(section) {
+    [clientScreen, setupScreen, authScreen, ownerApp].forEach(function (el) {
+      el.classList.toggle('hidden', el !== section);
+    });
+  }
+
+  function showError(id, msg) {
+    var el = document.getElementById(id);
+    if (!msg) {
+      el.classList.add('hidden');
+      el.textContent = '';
+    } else {
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+  }
+
+  // ---------- 1. CLIENT SHARED READ-ONLY MODE (?trip=slug) ----------
+  async function bootClientView(slug) {
+    showOnly(clientScreen);
+    document.getElementById('btnClientTextSize').onclick = function () {
+      document.body.classList.toggle('large-text');
+    };
+    document.getElementById('btnClientPrint').onclick = function () { window.print(); };
+
+    clientBody.innerHTML = '<div class="ro-card"><p>Loading itinerary…</p></div>';
+    if (!initSupabase()) {
+      clientBody.innerHTML =
+        '<div class="ro-card"><h2>Setup Needed</h2><p>Cloud connection is not configured in <code>supabase-config.js</code> yet. Ask the trip owner to finish setup.</p></div>';
+      return;
+    }
+
+    var res = await sb.rpc('get_shared_trip', { p_slug: slug });
+    if (res.error || !res.data) {
+      clientBody.innerHTML =
+        '<div class="ro-card"><h2>Trip Not Found</h2><p>This itinerary link is not published or has been removed. Please check with the organizer.</p></div>';
+      return;
+    }
+
+    var html = App.renderReadOnlyBody(res.data);
+    document.title = (res.data.title || 'Itinerary') + ' — Read-Only';
+    clientBody.innerHTML = html;
+    printView.innerHTML = html;
+  }
+
+  // ---------- 2. OWNER CLOUD SYNC ----------
+  function loadLocalStore() {
+    try {
+      var raw = localStorage.getItem(App.STORAGE_KEY);
+      if (raw) {
+        var check = App.validateStore(JSON.parse(raw));
+        if (check.ok && check.kind === 'store') return check.store;
+      }
+    } catch (e) {}
+    return App.createDefaultStore();
+  }
+
+  async function loadCloudStore() {
+    if (!sb || !currentUser) return loadLocalStore();
+    saveStatus.textContent = 'Syncing…';
+    var res = await sb
+      .from('travel_private')
+      .select('data')
+      .eq('owner_id', currentUser.id)
+      .maybeSingle();
+
+    if (res.error) {
+      saveStatus.textContent = 'Sync error: ' + res.error.message;
+      return loadLocalStore();
+    }
+    if (res.data && res.data.data) {
+      var check = App.validateStore(res.data.data);
+      if (check.ok && check.kind === 'store') {
+        try { localStorage.setItem(App.STORAGE_KEY, JSON.stringify(check.store)); } catch (e) {}
+        saveStatus.textContent = 'Synced';
+        return check.store;
+      }
+    }
+    // First cloud login: start from local store if any, else default
+    var initial = loadLocalStore();
+    saveStatus.textContent = 'Connected (tap Save Cloud)';
+    return initial;
+  }
+
+  async function saveToCloud() {
+    if (!sb || !currentUser) return true;
+    saveStatus.textContent = 'Saving…';
+    var res = await sb.from('travel_private').upsert(
+      { owner_id: currentUser.id, data: store, updated_at: new Date().toISOString() },
+      { onConflict: 'owner_id' }
+    );
+    if (res.error) {
+      saveStatus.textContent = 'Save error: ' + res.error.message;
+      return false;
+    }
+    saveStatus.textContent = 'Saved to cloud';
+    return true;
+  }
+
+  function scheduleCloudSave() {
+    if (!sb || !currentUser) return;
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = setTimeout(saveToCloud, 1200);
+  }
+
+  async function publishActiveTrip() {
+    if (!sb || !currentUser) return;
+    var slug = App.slugify(shareSlugInput.value || trip.shareSlug || trip.title);
+    if (!slug) {
+      alert('Enter a short link name first (e.g. guangzhou-jan-2027).');
+      return;
+    }
+    trip.shareSlug = slug;
+    shareSlugInput.value = slug;
+    updateSharePreview();
+
+    shareState.textContent = 'Publishing…';
+    var saved = await saveToCloud();
+    if (!saved) {
+      shareState.textContent = 'Cloud save failed';
+      return;
+    }
+
+    var publicPayload = App.sanitizeForClient(trip);
+    var res = await sb.from('travel_shared').upsert(
+      { slug: slug, owner_id: currentUser.id, data: publicPayload, updated_at: new Date().toISOString() },
+      { onConflict: 'slug' }
+    );
+    if (res.error) {
+      shareState.textContent = 'Publish error: ' + res.error.message;
+      return;
+    }
+    shareState.textContent = 'Live! Ready to share';
+  }
+
+  async function unpublishActiveTrip() {
+    if (!sb || !currentUser) return;
+    var slug = App.slugify(shareSlugInput.value || trip.shareSlug);
+    if (!slug) return;
+    if (!confirm('Remove public link for "' + slug + '"? Clients will no longer be able to open it.')) return;
+    shareState.textContent = 'Removing…';
+    var res = await sb.from('travel_shared').delete().eq('slug', slug).eq('owner_id', currentUser.id);
+    if (res.error) {
+      shareState.textContent = 'Error: ' + res.error.message;
+      return;
+    }
+    shareState.textContent = 'Unpublished';
+  }
+
+  function updateSharePreview() {
+    var slug = App.slugify(shareSlugInput.value || trip.shareSlug || trip.title);
+    var url = App.buildShareUrl(window.location.href, slug);
+    var cfg = getSbConfig();
+    var warning = cfg && !cfg.baked
+      ? ' (Note: bake your Supabase URL & Key into supabase-config.js once so client phones can open this link.)'
+      : '';
+    shareUrlPreview.innerHTML = url
+      ? 'Link: <a href="' + App.esc(url) + '" target="_blank" rel="noopener noreferrer">' + App.esc(url) + '</a>' + App.esc(warning)
+      : 'Type a link name like guangzhou-jan-2027';
+  }
+
+  // ---------- 3. OWNER EDITOR RENDERING ----------
+  function renderTripBar() {
+    tripCount.textContent = String(store.trips.length);
+    tripSelect.innerHTML = store.trips.map(function (t) {
+      var label = (t.title || 'Untitled Trip') + (t.dates ? ' — ' + t.dates : '');
+      return '<option value="' + App.esc(t.id) + '"' + (t.id === store.activeId ? ' selected' : '') + '>' + App.esc(label) + '</option>';
+    }).join('');
+    shareSlugInput.value = trip.shareSlug || App.slugify(trip.title);
+    updateSharePreview();
+  }
+
+  function persist(updateTripList) {
+    try {
+      localStorage.setItem(App.STORAGE_KEY, JSON.stringify(store));
+      if (!currentUser) saveStatus.textContent = 'Saved locally';
+    } catch (e) {
+      saveStatus.textContent = 'Local save failed';
+    }
+    if (updateTripList) renderTripBar();
+    printView.innerHTML = App.renderReadOnlyBody(trip);
+    scheduleCloudSave();
+  }
+
+  function downloadFile(filename, content, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function setMode(next) {
+    mode = next;
+    tabEdit.classList.toggle('active', mode === 'edit');
+    tabPreview.classList.toggle('active', mode === 'preview');
+    tripBar.classList.toggle('hidden', mode !== 'edit');
+    shareCard.classList.toggle('hidden', mode !== 'edit' || !currentUser);
+    editorView.classList.toggle('hidden', mode !== 'edit');
+    previewView.classList.toggle('hidden', mode !== 'preview');
+    if (mode === 'preview') renderPreview();
+    else renderEditor();
+  }
+
+  function renderPreview() {
+    previewView.innerHTML =
+      '<div class="preview-banner">' +
+      '<span>Client Read-Only Preview — all private notes &amp; edit buttons are hidden.</span>' +
+      '<button type="button" class="btn btn-sm" id="btnTextSize">A / A+ Text Size</button>' +
+      '</div>' +
+      App.renderReadOnlyBody(trip);
+    document.getElementById('btnTextSize').onclick = function () {
+      document.body.classList.toggle('large-text');
+    };
+  }
+
+  function renderEditor() {
+    var html = [];
+
+    html.push('<section class="card"><h2>Trip Overview (Visible to Client)</h2>');
+    html.push('<div class="field"><label>Trip Title</label><input type="text" data-field="title" value="' + App.esc(trip.title) + '"></div>');
+    html.push('<div class="field-grid">');
+    html.push('<div class="field"><label>Dates</label><input type="text" data-field="dates" value="' + App.esc(trip.dates) + '"></div>');
+    html.push('<div class="field"><label>Group</label><input type="text" data-field="group" value="' + App.esc(trip.group) + '"></div>');
+    html.push('</div>');
+    html.push('<div class="field"><label>Flights / Hotel / Transport Summary</label><input type="text" data-field="logistics" value="' + App.esc(trip.logistics) + '"></div>');
+    html.push('</section>');
+
+    html.push('<section class="private-box">');
+    html.push('<span class="private-label">Private Notes — Owner Only (Never shared on client links or PDF)</span>');
+    html.push('<textarea data-field="privateNotes" rows="4" placeholder="Budget, driver phone, booking refs, internal notes...">' + App.esc(trip.privateNotes) + '</textarea>');
+    html.push('</section>');
+
+    html.push('<section class="card"><h2>Travel Reminders (Visible to Client)</h2>');
+    trip.reminders.forEach(function (r, idx) {
+      html.push(
+        '<div class="reminder-row">' +
+          '<input type="text" data-reminder="' + idx + '" value="' + App.esc(r) + '">' +
+          '<button type="button" class="btn btn-sm btn-danger" data-del-reminder="' + idx + '">Remove</button>' +
+        '</div>'
+      );
+    });
+    html.push('<button type="button" class="btn btn-sm" data-add-reminder="1">+ Add Reminder</button>');
+    html.push('</section>');
+
+    trip.days.forEach(function (day, dIdx) {
+      html.push('<section class="card">');
+      html.push(
+        '<div class="day-header">' +
+          '<input type="text" data-day="' + dIdx + '" data-key="title" value="' + App.esc(day.title) + '" placeholder="Day title">' +
+          '<button type="button" class="btn btn-sm" data-move-day="' + dIdx + '" data-dir="-1" title="Move day up">↑</button>' +
+          '<button type="button" class="btn btn-sm" data-move-day="' + dIdx + '" data-dir="1" title="Move day down">↓</button>' +
+          '<button type="button" class="btn btn-sm btn-danger" data-del-day="' + dIdx + '">Delete</button>' +
+        '</div>'
+      );
+      html.push('<div class="field"><label>Day Note (Visible to Client)</label><input type="text" data-day="' + dIdx + '" data-key="note" value="' + App.esc(day.note) + '" placeholder="Optional pacing or weather note"></div>');
+      html.push(
+        '<div class="private-box" style="padding:10px 12px;margin-bottom:12px">' +
+          '<span class="private-label">Private Day Note (Owner Only)</span>' +
+          '<input type="text" data-day="' + dIdx + '" data-key="privateNote" value="' + App.esc(day.privateNote) + '" placeholder="Driver timing, tickets, reservations...">' +
+        '</div>'
+      );
+
+      day.items.forEach(function (it, iIdx) {
+        var opts = App.TAGS.map(function (t) {
+          return '<option value="' + t + '"' + (it.tag === t ? ' selected' : '') + '>' + t + '</option>';
+        }).join('');
+        var validMap = App.safeHttpUrl(it.mapUrl);
+        html.push('<div class="stop-row">');
+        html.push(
+          '<div class="stop-top">' +
+            '<input type="text" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="time" value="' + App.esc(it.time) + '" placeholder="Time">' +
+            '<select data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="tag">' + opts + '</select>' +
+            '<input type="text" class="stop-title" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="title" value="' + App.esc(it.title) + '" placeholder="Place or activity">' +
+            '<div class="stop-controls">' +
+              '<button type="button" class="btn btn-sm" data-move-item="' + dIdx + ':' + iIdx + '" data-dir="-1" title="Move up">↑</button>' +
+              '<button type="button" class="btn btn-sm" data-move-item="' + dIdx + ':' + iIdx + '" data-dir="1" title="Move down">↓</button>' +
+              '<button type="button" class="btn btn-sm btn-danger" data-del-item="' + dIdx + ':' + iIdx + '">×</button>' +
+            '</div>' +
+          '</div>'
+        );
+        html.push('<input type="text" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="note" value="' + App.esc(it.note) + '" placeholder="Details, food tips, accessibility notes...">');
+        html.push(
+          '<div class="stop-map-row">' +
+            '<input type="text" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="mapUrl" value="' + App.esc(it.mapUrl || '') + '" placeholder="Google Maps link (https://maps.google.com/...)">' +
+            '<button type="button" class="btn btn-sm" data-auto-map="' + dIdx + ':' + iIdx + '">Auto Map</button>' +
+            (validMap ? '<a class="btn btn-sm" href="' + App.esc(validMap) + '" target="_blank" rel="noopener noreferrer">Open ↗</a>' : '') +
+          '</div>'
+        );
+        html.push('</div>');
+      });
+
+      html.push('<div class="row-actions"><button type="button" class="btn btn-sm" data-add-item="' + dIdx + '">+ Add Stop</button></div>');
+      html.push('</section>');
+    });
+
+    html.push('<div class="row-actions"><button type="button" class="btn btn-primary" data-add-day="1">+ Add Day</button></div>');
+    editorView.innerHTML = html.join('\n');
+  }
+
+  // ---------- 4. EVENTS ----------
+  editorView.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el.dataset.field) {
+      trip[el.dataset.field] = el.value;
+      persist(el.dataset.field === 'title' || el.dataset.field === 'dates');
+    } else if (el.dataset.reminder !== undefined) {
+      trip.reminders[Number(el.dataset.reminder)] = el.value;
+      persist(false);
+    } else if (el.dataset.item !== undefined) {
+      trip.days[Number(el.dataset.day)].items[Number(el.dataset.item)][el.dataset.key] = el.value;
+      persist(false);
+    } else if (el.dataset.day !== undefined && el.dataset.key) {
+      trip.days[Number(el.dataset.day)][el.dataset.key] = el.value;
+      persist(false);
+    }
+  });
+
+  editorView.addEventListener('change', function (e) {
+    var el = e.target;
+    if (el.tagName === 'SELECT' && el.dataset.item !== undefined) {
+      trip.days[Number(el.dataset.day)].items[Number(el.dataset.item)][el.dataset.key] = el.value;
+      persist(false);
+    }
+  });
+
+  editorView.addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.addReminder) {
+      trip.reminders.push('');
+    } else if (btn.dataset.delReminder !== undefined) {
+      trip.reminders.splice(Number(btn.dataset.delReminder), 1);
+    } else if (btn.dataset.addDay) {
+      trip.days.push({ title: 'Day ' + (trip.days.length + 1), note: '', privateNote: '', items: [{ time: '', tag: 'Sight', title: '', note: '', mapUrl: '' }] });
+    } else if (btn.dataset.delDay !== undefined) {
+      if (!confirm('Delete this entire day?')) return;
+      trip.days.splice(Number(btn.dataset.delDay), 1);
+    } else if (btn.dataset.moveDay !== undefined) {
+      var d = Number(btn.dataset.moveDay), t = d + Number(btn.dataset.dir);
+      if (t >= 0 && t < trip.days.length) { var tmp = trip.days[d]; trip.days[d] = trip.days[t]; trip.days[t] = tmp; }
+    } else if (btn.dataset.addItem !== undefined) {
+      trip.days[Number(btn.dataset.addItem)].items.push({ time: '', tag: 'Sight', title: '', note: '', mapUrl: '' });
+    } else if (btn.dataset.autoMap !== undefined) {
+      var m = btn.dataset.autoMap.split(':').map(Number);
+      var item = trip.days[m[0]].items[m[1]];
+      if (!item.title.trim()) { alert('Type a place name first.'); return; }
+      item.mapUrl = App.makeGoogleMapsUrl(item.title);
+    } else if (btn.dataset.delItem !== undefined) {
+      var p = btn.dataset.delItem.split(':').map(Number);
+      trip.days[p[0]].items.splice(p[1], 1);
+    } else if (btn.dataset.moveItem !== undefined) {
+      var q = btn.dataset.moveItem.split(':').map(Number);
+      var arr = trip.days[q[0]].items, to = q[1] + Number(btn.dataset.dir);
+      if (to >= 0 && to < arr.length) { var sw = arr[q[1]]; arr[q[1]] = arr[to]; arr[to] = sw; }
+    } else {
+      return;
+    }
+    persist(false);
+    renderEditor();
+  });
+
+  tripSelect.onchange = function () {
+    store.activeId = tripSelect.value;
+    trip = App.getActiveTrip(store);
+    shareState.textContent = '';
+    persist(true);
+    setMode(mode);
+  };
+
+  shareSlugInput.oninput = function () {
+    trip.shareSlug = App.slugify(shareSlugInput.value);
+    updateSharePreview();
+    persist(false);
+  };
+
+  document.getElementById('btnPublish').onclick = publishActiveTrip;
+  document.getElementById('btnUnpublish').onclick = unpublishActiveTrip;
+  document.getElementById('btnCopyLink').onclick = function () {
+    var url = App.buildShareUrl(window.location.href, shareSlugInput.value || trip.shareSlug || trip.title);
+    if (!url) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { shareState.textContent = 'Link copied!'; });
+    } else {
+      prompt('Copy client link:', url);
+    }
+  };
+
+  document.getElementById('btnNewTrip').onclick = function () {
+    var next = App.createBlankTrip('Trip ' + (store.trips.length + 1));
+    store.trips.push(next);
+    store.activeId = next.id;
+    trip = next;
+    shareState.textContent = '';
+    persist(true);
+    setMode('edit');
+  };
+
+  document.getElementById('btnDupTrip').onclick = function () {
+    var copy = App.duplicateTrip(trip);
+    store.trips.push(copy);
+    store.activeId = copy.id;
+    trip = copy;
+    shareState.textContent = '';
+    persist(true);
+    setMode('edit');
+  };
+
+  document.getElementById('btnDelTrip').onclick = function () {
+    if (!confirm('Delete "' + (trip.title || 'this trip') + '"?')) return;
+    App.deleteTripFromStore(store, trip.id);
+    trip = App.getActiveTrip(store);
+    shareState.textContent = '';
+    persist(true);
+    setMode('edit');
+  };
+
+  tabEdit.onclick = function () { setMode('edit'); };
+  tabPreview.onclick = function () { setMode('preview'); };
+  btnSyncSave.onclick = saveToCloud;
+
+  document.getElementById('btnExportHtml').onclick = function () {
+    downloadFile(App.slugify(trip.title || 'trip') + '-readonly.html', App.exportReadOnlyHtml(trip), 'text/html;charset=utf-8');
+  };
+
+  document.getElementById('btnPrint').onclick = function () {
+    printView.innerHTML = App.renderReadOnlyBody(trip);
+    window.print();
+  };
+
+  document.getElementById('btnSaveJson').onclick = function () {
+    downloadFile('travel-planner-backup.json', JSON.stringify(store, null, 2), 'application/json;charset=utf-8');
+  };
+
+  document.getElementById('btnLoadJson').onclick = function () {
+    fileInput.value = '';
+    fileInput.click();
+  };
+
+  fileInput.onchange = function () {
+    var file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var check = App.validateStore(JSON.parse(reader.result));
+        if (!check.ok) { alert('Could not import file: ' + check.error); return; }
+        if (check.kind === 'store') {
+          if (!confirm('Replace your current ' + store.trips.length + ' trip(s) with ' + check.store.trips.length + ' trip(s)?')) return;
+          store = check.store;
+          trip = App.getActiveTrip(store);
+        } else {
+          check.trip.id = App.makeId();
+          store.trips.push(check.trip);
+          store.activeId = check.trip.id;
+          trip = check.trip;
+        }
+        persist(true);
+        setMode(mode);
+      } catch (err) {
+        alert('Invalid JSON file.');
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  btnSignOut.onclick = async function () {
+    if (sb) await sb.auth.signOut();
+    currentUser = null;
+    showOnly(authScreen);
+  };
+
+  // Setup & Login forms
+  document.getElementById('setupForm').onsubmit = function (e) {
+    e.preventDefault();
+    var url = document.getElementById('sbUrl').value.trim();
+    var key = document.getElementById('sbKey').value.trim();
+    if (!/^https:\/\/.+\.supabase\.co\/?$/i.test(url)) {
+      showError('setupErr', 'Please enter a valid Supabase Project URL (https://xxxxx.supabase.co).');
+      return;
+    }
+    localStorage.setItem(App.SB_CONFIG_KEY, JSON.stringify({ url: url.replace(/\/$/, ''), anonKey: key }));
+    showError('setupErr', '');
+    bootOwnerFlow();
+  };
+
+  document.getElementById('btnReconfig').onclick = function () {
+    var cfg = getSbConfig();
+    if (cfg) {
+      document.getElementById('sbUrl').value = cfg.url;
+      document.getElementById('sbKey').value = cfg.anonKey;
+    }
+    showOnly(setupScreen);
+  };
+
+  document.getElementById('loginForm').onsubmit = async function (e) {
+    e.preventDefault();
+    showError('authErr', '');
+    var btn = document.getElementById('btnLoginSubmit');
+    btn.disabled = true;
+    var res = await sb.auth.signInWithPassword({
+      email: document.getElementById('loginEmail').value.trim(),
+      password: document.getElementById('loginPassword').value
+    });
+    btn.disabled = false;
+    if (res.error) {
+      showError('authErr', res.error.message);
+      return;
+    }
+    await enterOwnerApp(res.data.user);
+  };
+
+  async function enterOwnerApp(user) {
+    currentUser = user;
+    btnSyncSave.classList.toggle('hidden', !user);
+    btnSignOut.classList.toggle('hidden', !user);
+    store = user ? await loadCloudStore() : loadLocalStore();
+    trip = App.getActiveTrip(store);
+    showOnly(ownerApp);
+    renderTripBar();
+    setMode('edit');
+    printView.innerHTML = App.renderReadOnlyBody(trip);
+  }
+
+  async function bootOwnerFlow() {
+    var client = initSupabase();
+    if (!client) {
+      if (isLocalFile) {
+        await enterOwnerApp(null);
+      } else {
+        showOnly(setupScreen);
+      }
+      return;
+    }
+    var sessionRes = await client.auth.getSession();
+    var user = sessionRes.data && sessionRes.data.session && sessionRes.data.session.user;
+    if (user) {
+      await enterOwnerApp(user);
+    } else {
+      showOnly(authScreen);
+    }
+  }
+
+  // Entry point
+  if (sharedSlug) {
+    bootClientView(sharedSlug);
+  } else {
+    bootOwnerFlow();
+  }
+})();
+</script>
+</body>
+</html>
