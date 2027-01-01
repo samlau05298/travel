@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Travel">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <title>Travel Planner</title>
 <style>
   :root {
@@ -45,7 +46,7 @@
     padding: 10px 16px;
   }
   .topbar-inner {
-    max-width: 900px;
+    max-width: 1320px;
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -101,6 +102,117 @@
   .status { font-size: 12px; color: var(--muted); margin-left: 4px; }
 
   .wrap { max-width: 900px; margin: 18px auto 0; padding: 0 16px; }
+  .wrap-owner { max-width: 1320px; }
+  .owner-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 410px;
+    gap: 18px;
+    align-items: start;
+  }
+  .owner-layout.single-col { grid-template-columns: minmax(0, 1fr); }
+  .map-sidebar {
+    position: sticky;
+    top: 66px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .map-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .map-title { font-size: 14px; font-weight: 700; color: var(--accent); }
+  .map-day-pills {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .day-pill {
+    font: 12px/1 inherit;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .day-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .day-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  #routeMap {
+    width: 100%;
+    height: 350px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #eef2f1;
+    z-index: 1;
+  }
+  .map-pin {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    color: #fff;
+    font: 700 12px/24px -apple-system, BlinkMacSystemFont, sans-serif;
+    text-align: center;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+  }
+  .map-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .map-stop-list {
+    margin-top: 10px;
+    max-height: 240px;
+    overflow-y: auto;
+    border-top: 1px solid #f0ede7;
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .map-stop-btn {
+    width: 100%;
+    text-align: left;
+    background: #faf9f6;
+    border: 1px solid #ece9e1;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font: 12.5px/1.35 inherit;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .map-stop-btn:hover { background: #eef6f4; border-color: #b9e2da; }
+  .map-stop-num {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .map-stop-meta { color: var(--muted); font-size: 11px; }
+  .map-mobile-toggle { display: none; }
   .auth-wrap { max-width: 440px; margin: 48px auto; padding: 0 16px; }
   .auth-card {
     background: var(--card);
@@ -278,6 +390,12 @@
   .hidden { display: none !important; }
   #printView { display: none; }
 
+  @media (max-width: 1040px) {
+    .owner-layout { grid-template-columns: minmax(0, 1fr); }
+    .map-sidebar { position: static; order: -1; }
+    .map-sidebar.mobile-collapsed { display: none; }
+    .map-mobile-toggle { display: inline-flex; }
+  }
   @media (max-width: 680px) {
     .field-grid { grid-template-columns: 1fr; }
     .stop-top { grid-template-columns: 1fr 1fr; }
@@ -286,7 +404,7 @@
   }
   @media print {
     body { background: #fff; padding: 0; }
-    .topbar, .client-bar, #authScreen, #setupScreen, #tripBar, #shareCard, #editorView, #previewView { display: none !important; }
+    .topbar, .client-bar, #authScreen, #setupScreen, #tripBar, #shareCard, #mapSidebar, #editorView, #previewView { display: none !important; }
     #printView { display: block !important; max-width: 100%; margin: 0; padding: 0; }
     .ro-card, .ro-header { break-inside: avoid; border-color: #d0d7de; }
   }
@@ -368,10 +486,11 @@
     </div>
   </div>
 
-  <main class="wrap">
+  <main class="wrap wrap-owner">
     <div id="tripBar" class="trip-bar">
       <label for="tripSelect">My Trips (<span id="tripCount">1</span>)</label>
       <select id="tripSelect" aria-label="Select trip"></select>
+      <button id="btnToggleMap" class="btn btn-sm map-mobile-toggle" type="button">🗺 Route Map</button>
       <button id="btnNewTrip" class="btn btn-sm" type="button">+ New Trip</button>
       <button id="btnDupTrip" class="btn btn-sm" type="button">Duplicate</button>
       <button id="btnDelTrip" class="btn btn-sm btn-danger" type="button">Delete Trip</button>
@@ -391,13 +510,33 @@
       <div id="shareUrlPreview" class="share-url-preview"></div>
     </div>
 
-    <div id="editorView"></div>
-    <div id="previewView" class="hidden"></div>
+    <div id="ownerLayout" class="owner-layout">
+      <div>
+        <div id="editorView"></div>
+        <div id="previewView" class="hidden"></div>
+      </div>
+
+      <!-- Owner-only Route Map Sidebar (never shown to clients or printed) -->
+      <aside id="mapSidebar" class="map-sidebar mobile-collapsed" aria-label="Trip route map">
+        <div class="map-head">
+          <span class="map-title">🗺 Trip Route Map (Owner Only)</span>
+          <button id="btnLocatePins" class="btn btn-sm" type="button" title="Find map pins for stops without coordinates">Locate Pins</button>
+        </div>
+        <div id="mapDayPills" class="map-day-pills"></div>
+        <div id="routeMap"></div>
+        <div class="map-footer">
+          <span id="mapStatus" class="status" style="margin-left:0"></span>
+          <a id="btnOpenGmapsRoute" class="btn btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer">Google Maps Route ↗</a>
+        </div>
+        <div id="mapStopList" class="map-stop-list"></div>
+      </aside>
+    </div>
   </main>
 </div>
 
 <div id="printView"></div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="./supabase-config.js"></script>
 <script src="./app.js"></script>
@@ -429,6 +568,12 @@
   var shareState = document.getElementById('shareState');
   var tripSelect = document.getElementById('tripSelect');
   var tripCount = document.getElementById('tripCount');
+  var ownerLayout = document.getElementById('ownerLayout');
+  var mapSidebar = document.getElementById('mapSidebar');
+  var mapDayPills = document.getElementById('mapDayPills');
+  var mapStopList = document.getElementById('mapStopList');
+  var mapStatus = document.getElementById('mapStatus');
+  var btnOpenGmapsRoute = document.getElementById('btnOpenGmapsRoute');
   var editorView = document.getElementById('editorView');
   var previewView = document.getElementById('previewView');
   var printView = document.getElementById('printView');
@@ -438,6 +583,12 @@
   var fileInput = document.getElementById('fileInput');
   var btnSyncSave = document.getElementById('btnSyncSave');
   var btnSignOut = document.getElementById('btnSignOut');
+
+  var DAY_COLORS = ['#0f766e', '#2563eb', '#7c3aed', '#d97706', '#e11d48', '#0891b2', '#4f46e5'];
+  var routeMap = null;
+  var routeLayerGroup = null;
+  var mapFilterDay = 'all'; // 'all' or 0-based day index
+  var markerLookup = {};
 
   function getSbConfig() {
     var baked = window.TRAVEL_SUPABASE || {};
@@ -662,10 +813,206 @@
     tabPreview.classList.toggle('active', mode === 'preview');
     tripBar.classList.toggle('hidden', mode !== 'edit');
     shareCard.classList.toggle('hidden', mode !== 'edit' || !currentUser);
+    mapSidebar.classList.toggle('hidden', mode !== 'edit');
+    ownerLayout.classList.toggle('single-col', mode !== 'edit');
     editorView.classList.toggle('hidden', mode !== 'edit');
     previewView.classList.toggle('hidden', mode !== 'preview');
-    if (mode === 'preview') renderPreview();
-    else renderEditor();
+    if (mode === 'preview') {
+      renderPreview();
+    } else {
+      renderEditor();
+      renderRouteMap();
+    }
+  }
+
+  // ---------- OWNER-ONLY ROUTE MAP SIDEBAR ----------
+  function ensureRouteMap() {
+    if (routeMap || !window.L) return routeMap;
+    routeMap = window.L.map('routeMap', { zoomControl: true }).setView([23.124, 113.262], 11);
+    window.L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      maxZoom: 19
+    }).addTo(routeMap);
+    routeLayerGroup = window.L.layerGroup().addTo(routeMap);
+    return routeMap;
+  }
+
+  function renderRouteMap() {
+    if (mode !== 'edit' || ownerApp.classList.contains('hidden')) return;
+    if (mapFilterDay !== 'all' && mapFilterDay >= trip.days.length) mapFilterDay = 'all';
+
+    // Day filter pills
+    var pills = [
+      '<button type="button" class="day-pill' + (mapFilterDay === 'all' ? ' active' : '') + '" data-map-day="all">All Days</button>'
+    ];
+    trip.days.forEach(function (d, idx) {
+      var color = DAY_COLORS[idx % DAY_COLORS.length];
+      pills.push(
+        '<button type="button" class="day-pill' + (mapFilterDay === idx ? ' active' : '') + '" data-map-day="' + idx + '">' +
+          '<span class="day-dot" style="background:' + color + '"></span>Day ' + (idx + 1) +
+        '</button>'
+      );
+    });
+    mapDayPills.innerHTML = pills.join('');
+
+    var map = ensureRouteMap();
+    if (!map || !routeLayerGroup) {
+      mapStatus.textContent = 'Map library unavailable offline.';
+      return;
+    }
+
+    routeLayerGroup.clearLayers();
+    markerLookup = {};
+    var allBounds = [];
+    var stopListHtml = [];
+    var routeItemsForGmaps = [];
+    var mappedCount = 0;
+    var missingCount = 0;
+
+    trip.days.forEach(function (day, dIdx) {
+      if (mapFilterDay !== 'all' && mapFilterDay !== dIdx) return;
+      var color = DAY_COLORS[dIdx % DAY_COLORS.length];
+      var dayCoords = [];
+      var seq = 0;
+
+      day.items.forEach(function (it, iIdx) {
+        if (!it.title && !it.mapUrl) return;
+        routeItemsForGmaps.push(it);
+        var hasPin = App.validCoord(it.lat, it.lng);
+        var key = dIdx + ':' + iIdx;
+        if (hasPin) {
+          seq += 1;
+          mappedCount += 1;
+          var ll = [it.lat, it.lng];
+          dayCoords.push(ll);
+          allBounds.push(ll);
+
+          var icon = window.L.divIcon({
+            className: '',
+            html: '<div class="map-pin" style="background:' + color + '">' + seq + '</div>',
+            iconSize: [24, 24],
+            iconAnchor: [12, 12],
+            popupAnchor: [0, -12]
+          });
+          var gLink = App.safeHttpUrl(it.mapUrl);
+          var popupHtml =
+            '<strong>Day ' + (dIdx + 1) + ' · #' + seq + '</strong><br>' +
+            App.esc(it.title || 'Stop') +
+            (it.time ? '<br><small>' + App.esc(it.time) + '</small>' : '') +
+            (gLink ? '<br><a href="' + App.esc(gLink) + '" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>' : '');
+          var marker = window.L.marker(ll, { icon: icon }).bindPopup(popupHtml);
+          marker.addTo(routeLayerGroup);
+          markerLookup[key] = marker;
+
+          stopListHtml.push(
+            '<button type="button" class="map-stop-btn" data-focus-pin="' + key + '">' +
+              '<span class="map-stop-num" style="background:' + color + '">' + seq + '</span>' +
+              '<span><strong>' + App.esc(it.title || 'Stop') + '</strong>' +
+              '<div class="map-stop-meta">Day ' + (dIdx + 1) + (it.time ? ' · ' + App.esc(it.time) : '') + '</div></span>' +
+            '</button>'
+          );
+        } else {
+          missingCount += 1;
+          stopListHtml.push(
+            '<button type="button" class="map-stop-btn" disabled style="opacity:0.65;cursor:default">' +
+              '<span class="map-stop-num" style="background:#94a3b8">?</span>' +
+              '<span>' + App.esc(it.title || 'Untitled stop') +
+              '<div class="map-stop-meta">No pin yet — click Locate Pins</div></span>' +
+            '</button>'
+          );
+        }
+      });
+
+      if (dayCoords.length >= 2) {
+        window.L.polyline(dayCoords, {
+          color: color,
+          weight: 3.5,
+          opacity: 0.85,
+          dashArray: mapFilterDay === 'all' ? '6, 6' : null
+        }).addTo(routeLayerGroup);
+      }
+    });
+
+    if (allBounds.length === 1) {
+      map.setView(allBounds[0], 14);
+    } else if (allBounds.length > 1) {
+      map.fitBounds(allBounds, { padding: [26, 26], maxZoom: 15 });
+    }
+    setTimeout(function () { if (routeMap) routeMap.invalidateSize(); }, 80);
+
+    mapStatus.textContent = mappedCount + ' pinned' + (missingCount ? ' · ' + missingCount + ' unpinned' : '');
+    mapStopList.innerHTML = stopListHtml.join('') || '<span class="status">No stops yet.</span>';
+
+    var gRouteUrl = App.buildGoogleMapsRouteUrl(routeItemsForGmaps);
+    if (gRouteUrl) {
+      btnOpenGmapsRoute.href = gRouteUrl;
+      btnOpenGmapsRoute.classList.remove('hidden');
+    } else {
+      btnOpenGmapsRoute.classList.add('hidden');
+    }
+  }
+
+  // Geocodes stops missing lat/lng using free OpenStreetMap Nominatim (rate-limited ~1 req/sec)
+  async function locateMissingPins() {
+    var btn = document.getElementById('btnLocatePins');
+    var pending = [];
+    trip.days.forEach(function (d, dIdx) {
+      if (mapFilterDay !== 'all' && mapFilterDay !== dIdx) return;
+      d.items.forEach(function (it) {
+        if (!App.validCoord(it.lat, it.lng) && it.title && it.title.trim()) {
+          // Try extracting directly from pasted Google Maps URL first
+          var parsed = App.parseLatLngFromMapUrl(it.mapUrl);
+          if (parsed) {
+            it.lat = parsed.lat;
+            it.lng = parsed.lng;
+          } else {
+            pending.push(it);
+          }
+        }
+      });
+    });
+
+    if (!pending.length) {
+      renderRouteMap();
+      persist(false);
+      mapStatus.textContent = 'All stops in view are already pinned!';
+      return;
+    }
+
+    btn.disabled = true;
+    var found = 0;
+    for (var i = 0; i < pending.length; i++) {
+      var item = pending[i];
+      mapStatus.textContent = 'Locating ' + (i + 1) + '/' + pending.length + '…';
+      // Prefer Google Maps query text if present, else stop title + trip title hint
+      var q = item.title;
+      var qMatch = String(item.mapUrl || '').match(/[?&]query=([^&]+)/);
+      if (qMatch) {
+        try { q = decodeURIComponent(qMatch[1]); } catch (e) {}
+      }
+      try {
+        var res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q));
+        if (res.ok) {
+          var arr = await res.json();
+          if (arr && arr[0]) {
+            var lat = parseFloat(arr[0].lat);
+            var lng = parseFloat(arr[0].lon);
+            if (App.validCoord(lat, lng)) {
+              item.lat = lat;
+              item.lng = lng;
+              found += 1;
+            }
+          }
+        }
+      } catch (e) { /* skip unreachable stop */ }
+      if (i < pending.length - 1) {
+        await new Promise(function (r) { setTimeout(r, 1050); });
+      }
+    }
+    btn.disabled = false;
+    persist(false);
+    renderRouteMap();
+    mapStatus.textContent = 'Located ' + found + '/' + pending.length + ' stops';
   }
 
   function renderPreview() {
@@ -774,7 +1121,16 @@
       trip.reminders[Number(el.dataset.reminder)] = el.value;
       persist(false);
     } else if (el.dataset.item !== undefined) {
-      trip.days[Number(el.dataset.day)].items[Number(el.dataset.item)][el.dataset.key] = el.value;
+      var targetStop = trip.days[Number(el.dataset.day)].items[Number(el.dataset.item)];
+      targetStop[el.dataset.key] = el.value;
+      if (el.dataset.key === 'mapUrl') {
+        var coords = App.parseLatLngFromMapUrl(el.value);
+        if (coords) {
+          targetStop.lat = coords.lat;
+          targetStop.lng = coords.lng;
+          renderRouteMap();
+        }
+      }
       persist(false);
     } else if (el.dataset.day !== undefined && el.dataset.key) {
       trip.days[Number(el.dataset.day)][el.dataset.key] = el.value;
@@ -824,7 +1180,33 @@
     }
     persist(false);
     renderEditor();
+    renderRouteMap();
   });
+
+  mapDayPills.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-map-day]');
+    if (!btn) return;
+    mapFilterDay = btn.dataset.mapDay === 'all' ? 'all' : Number(btn.dataset.mapDay);
+    renderRouteMap();
+  });
+
+  mapStopList.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-focus-pin]');
+    if (!btn) return;
+    var marker = markerLookup[btn.dataset.focusPin];
+    if (marker && routeMap) {
+      routeMap.setView(marker.getLatLng(), 15, { animate: true });
+      marker.openPopup();
+    }
+  });
+
+  document.getElementById('btnLocatePins').onclick = locateMissingPins;
+  document.getElementById('btnToggleMap').onclick = function () {
+    mapSidebar.classList.toggle('mobile-collapsed');
+    if (!mapSidebar.classList.contains('mobile-collapsed')) {
+      renderRouteMap();
+    }
+  };
 
   tripSelect.onchange = function () {
     store.activeId = tripSelect.value;
