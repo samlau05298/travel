@@ -9,45 +9,54 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#fff;--mist:#f3f5f7;--ink:#0f172a;--slate:#475569;--line:#e2e8f0;--blue:#1d4ed8;--blue-soft:#eff6ff;--fs:16px}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:var(--fs)/1.65 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}
-body.large-text{--fs:19.5px}
-.wrap{max-width:740px;margin:0 auto;padding:24px 20px 64px}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:18px;margin-bottom:28px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.badge{font-size:13px;font-weight:600;color:var(--slate)}
+:root{--sand:#f4f2ec;--card:#ffffff;--ink:#132a2e;--muted:#52696d;--teal:#1f6b6b;--teal-soft:#e6f2f1;--line:#e5e2d9;--fs:15.5px}
+*{box-sizing:border-box}body{margin:0;background:var(--sand);color:var(--ink);font:var(--fs)/1.6 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}
+body.large-text{--fs:19px}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 64px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.badge{font-size:12.5px;font-weight:700;color:var(--teal);background:var(--teal-soft);padding:6px 12px;border-radius:999px}
 .bar-actions{display:flex;gap:8px}
-button{font:13.5px/1 inherit;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-button:hover{background:var(--mist)}
-.ro-masthead{margin-bottom:36px}
-.ro-masthead h1{margin:0 0 18px;font:600 clamp(1.9rem,4vw,2.6rem)/1.12 "Fraunces",Georgia,serif;letter-spacing:-0.02em;color:var(--ink)}
-.ro-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 28px;margin:0 0 18px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.ro-facts dt{font-size:12.5px;font-weight:600;color:var(--slate);margin:0 0 3px}
-.ro-facts dd{margin:0;font-weight:600;color:var(--ink)}
-.ro-logistics{background:var(--mist);border-radius:10px;padding:14px 16px}
-.ro-logistics-label{display:block;font-size:12.5px;font-weight:700;color:var(--slate);margin-bottom:4px}
-.ro-logistics p{margin:0;color:var(--ink);font-size:.95em}
-.ro-section{margin-bottom:36px;padding-top:26px;border-top:1px solid var(--line)}
-.ro-reminders h2{margin:0 0 12px;font:600 1.3em/1.25 "Fraunces",Georgia,serif}
-.ro-reminders ul{margin:0;padding-left:20px;color:#334155}.ro-reminders li{margin:8px 0}
-.ro-day-head{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:baseline;margin-bottom:20px}
-.ro-day-index{font:600 1.35em/1 "Fraunces",Georgia,serif;color:var(--blue)}
-.ro-day-head h2{margin:0;font:600 1.35em/1.25 "Fraunces",Georgia,serif;letter-spacing:-0.015em}
-.ro-day-note{margin:6px 0 0;color:var(--slate);font-size:.95em}
-.ro-timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.ro-stop{display:grid;grid-template-columns:120px 1fr;gap:18px;padding:14px 0;border-top:1px solid #f1f5f9}
-.ro-stop:first-child{border-top:none;padding-top:0}
-.ro-time{font-weight:600;color:var(--slate);font-size:.9em;padding-top:2px}
-.ro-stop-head{display:flex;align-items:baseline;gap:8px 10px;flex-wrap:wrap}
-.ro-stop-title{font-weight:700;font-size:1.03em;color:var(--ink)}
-.ro-stop-note{margin:5px 0 0;color:#334155;font-size:.95em;max-width:65ch}
-.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--mist);color:var(--slate)}
-.tag-food{background:#fef3c7;color:#92400e}.tag-sight{background:#e0f2fe;color:#0369a1}
-.tag-transport{background:#ede9fe;color:#6d28d9}.tag-hotel{background:#ffedd5;color:#9a3412}
-.tag-rest{background:#dcfce7;color:#15803d}.tag-shopping{background:#fce7f3;color:#be185d}
-.map-link{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--blue);background:var(--blue-soft);padding:3px 10px;border-radius:6px;text-decoration:none}
-.map-link:hover{background:#dbeafe;text-decoration:underline}
-@media(max-width:580px){.ro-day-head{grid-template-columns:1fr;gap:4px}.ro-stop{grid-template-columns:1fr;gap:4px}}
-@media print{body{padding:0}.bar{display:none}.ro-section{break-inside:avoid}}
+button{font:600 13px/1 inherit;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:#eceae2}
+.ro-hero{background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 12px 32px rgba(19,42,46,.08);display:grid;grid-template-columns:1.15fr 1fr;margin-bottom:18px}
+.ro-hero-content{padding:28px 26px;display:flex;flex-direction:column;justify-content:center;order:1}
+.ro-hero-media{order:2;min-height:240px;position:relative}.ro-hero-media img{width:100%;height:100%;object-fit:cover;display:block}
+.ro-kicker{font-size:12px;font-weight:700;color:var(--teal);margin-bottom:6px}
+.ro-hero h1{margin:0 0 14px;font:600 clamp(1.7rem,3.4vw,2.35rem)/1.12 "Fraunces",Georgia,serif;letter-spacing:-0.02em}
+.ro-stats{display:flex;flex-wrap:wrap;gap:14px 22px;margin-bottom:16px}
+.ro-stat strong{display:block;font-size:.95em;color:var(--ink)}.ro-stat span{font-size:12px;color:var(--muted)}
+.ro-date-pill{display:inline-flex;align-self:flex-start;background:var(--teal);color:#fff;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px}
+.ro-panel{background:var(--card);border-radius:22px;padding:22px 24px;box-shadow:0 8px 24px rgba(19,42,46,.05);margin-bottom:18px}
+.ro-panel h2{margin:0 0 10px;font:600 1.25em/1.25 "Fraunces",Georgia,serif}
+.ro-logistics p{margin:0;color:var(--muted);font-size:.95em}
+.ro-highlights{margin-bottom:20px}.ro-sec-head h2{margin:0 0 12px;font:600 1.25em/1.25 "Fraunces",Georgia,serif}
+.ro-hl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ro-hl-card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 22px rgba(19,42,46,.06)}
+.ro-hl-img{position:relative;height:130px}.ro-hl-img img{width:100%;height:100%;object-fit:cover;display:block}
+.ro-hl-day{position:absolute;top:8px;left:8px;background:rgba(19,42,46,.78);color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px}
+.ro-hl-body{padding:10px 12px}.ro-hl-title{font-weight:700;font-size:13px;line-height:1.3;margin-bottom:6px}
+.ro-hl-meta{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted)}
+.ro-hl-map{color:var(--teal);font-weight:700;text-decoration:none}
+.ro-reminders ul{margin:8px 0 0;padding-left:20px;color:#324a4e}.ro-reminders li{margin:7px 0}
+.ro-day-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+.ro-day-num{background:var(--teal);color:#fff;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;white-space:nowrap;margin-top:2px}
+.ro-day-note{margin:4px 0 0;color:var(--muted);font-size:.93em}
+.ro-stops{display:flex;flex-direction:column;gap:14px}
+.ro-stop{display:grid;grid-template-columns:108px 1fr;gap:14px;padding:12px;border-radius:16px;background:#faf9f6;border:1px solid #eceae2;align-items:start}
+.ro-stop-thumb{width:108px;height:82px;border-radius:12px;object-fit:cover;display:block}
+.ro-stop-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.ro-time{font-weight:700;font-size:12.5px;color:var(--teal)}
+.ro-stop-title{margin:0;font-size:1.02em;font-weight:700;line-height:1.3}
+.ro-stop-note{margin:4px 0 0;color:#41585c;font-size:.92em}
+.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e8eeed;color:#334e52}
+.tag-food{background:#fef3c7;color:#92400e}.tag-sight{background:#dff2f6;color:#0e5a6f}
+.tag-transport{background:#ede9fe;color:#5b21b6}.tag-hotel{background:#ffedd5;color:#9a3412}
+.tag-rest{background:#dcfce7;color:#166534}.tag-shopping{background:#fce7f3;color:#9d174d}
+.map-link{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--teal);background:var(--teal-soft);padding:3px 10px;border-radius:999px;text-decoration:none}
+.map-link:hover{background:#d0e7e5}
+@media(max-width:740px){.ro-hero{grid-template-columns:1fr}.ro-hero-media{order:1;height:210px}.ro-hero-content{order:2;padding:20px}.ro-hl-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.ro-stop{grid-template-columns:84px 1fr;gap:10px}.ro-stop-thumb{width:84px;height:72px}}
+@media print{body{background:#fff}.bar{display:none}.ro-hero,.ro-panel,.ro-hl-card{box-shadow:none;border:1px solid #d5d2c8;break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -59,15 +68,30 @@ button:hover{background:var(--mist)}
     <button type="button" onclick="window.print()">Print / PDF</button>
   </div>
 </div>
-<header class="ro-masthead">
+<header class="ro-hero">
+<div class="ro-hero-media"><img src="./photos/guangzhou-hero.jpg" alt="Guangzhou &amp; Shunde Family Trip"></div>
+<div class="ro-hero-content">
+<span class="ro-kicker">Travel itinerary</span>
 <h1>Guangzhou &amp; Shunde Family Trip</h1>
-<dl class="ro-facts">
-<div><dt>Dates</dt><dd>Wed, Jan 6 – Sun, Jan 10, 2027 (5 Days / 4 Nights)</dd></div>
-<div><dt>Travelers</dt><dd>8 People (Sam + 7 Aunties)</dd></div>
-</dl>
-<div class="ro-logistics"><span class="ro-logistics-label">Flights &amp; hotels</span><p>Flights: China Southern CZ5036 (Jan 6, 01:15 KUL T1 → 05:35 CAN T2) &amp; CZ8347 (Jan 10, 12:10 CAN T2 → 16:15 KUL T1) · Night 1: Crystal Hotel Shunde Qinghui Garden (佛山顺德清晖园华盖路步行街桔子水晶酒店) · Nights 2–4: CityNote Hotel Beijing Road Guangzhou (CityNote希诺酒店 广州北京路大佛寺公园前地铁站店)</p></div>
-</header>
-<section class="ro-section ro-reminders">
+<div class="ro-stats">
+<div class="ro-stat"><strong>5 Days</strong><span>Planned route</span></div>
+<div class="ro-stat"><strong>8 People (Sam + 7 Aunties)</strong><span>Travelers</span></div>
+<div class="ro-stat"><strong>28 Stops</strong><span>Sights &amp; food</span></div>
+</div>
+<div class="ro-date-pill">📅 Wed, Jan 6 – Sun, Jan 10, 2027 (5 Days / 4 Nights)</div>
+</div></header>
+<section class="ro-panel ro-logistics">
+<h2>Flights &amp; hotels</h2><p>Flights: China Southern CZ5036 (Jan 6, 01:15 KUL T1 → 05:35 CAN T2) &amp; CZ8347 (Jan 10, 12:10 CAN T2 → 16:15 KUL T1) · Night 1: Crystal Hotel Shunde Qinghui Garden (佛山顺德清晖园华盖路步行街桔子水晶酒店) · Nights 2–4: CityNote Hotel Beijing Road Guangzhou (CityNote希诺酒店 广州北京路大佛寺公园前地铁站店)</p>
+</section>
+<section class="ro-highlights">
+<div class="ro-sec-head"><h2>Trip highlights</h2></div>
+<div class="ro-hl-grid">
+<article class="ro-hl-card"><div class="ro-hl-img"><img src="./photos/canton-dimsum.jpg" alt="Shunde Morning Yum Cha (顺德早茶)" loading="lazy"><span class="ro-hl-day">Day 1</span></div><div class="ro-hl-body"><div class="ro-hl-title">Shunde Morning Yum Cha (顺德早茶)</div><div class="ro-hl-meta"><span>Food</span><a class="ro-hl-map" href="https://www.google.com/maps/search/?api=1&amp;query=Daliang%20Shunde%20Foshan%20Guangdong%20China" target="_blank" rel="noopener noreferrer">📍 Map</a></div></div></article>
+<article class="ro-hl-card"><div class="ro-hl-img"><img src="./photos/shunde-garden.jpg" alt="Drop Luggage — Crystal Hotel Foshan Shunde Qinghui Garden" loading="lazy"><span class="ro-hl-day">Day 1</span></div><div class="ro-hl-body"><div class="ro-hl-title">Drop Luggage — Crystal Hotel Foshan Shunde Qinghui Garden</div><div class="ro-hl-meta"><span>Hotel</span><a class="ro-hl-map" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E4%B8%9C%E4%BD%9B%E5%B1%B1%E9%A1%BA%E5%BE%B7%E5%8C%BA%E5%A4%A7%E8%89%AF%E8%A1%97%E9%81%93%E6%B8%85%E6%99%96%E8%B7%AF38%E5%8F%B7%20%E6%A1%94%E5%AD%90%E6%B0%B4%E6%99%B6%E9%85%92%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 Map</a></div></div></article>
+<article class="ro-hl-card"><div class="ro-hl-img"><img src="./photos/old-guangzhou.jpg" alt="Check-in — CityNote Hotel (Beijing Road Pedestrian Guangzhou)" loading="lazy"><span class="ro-hl-day">Day 2</span></div><div class="ro-hl-body"><div class="ro-hl-title">Check-in — CityNote Hotel (Beijing Road Pedestrian Guangzhou)</div><div class="ro-hl-meta"><span>Hotel</span><a class="ro-hl-map" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E4%B8%9C%E5%B9%BF%E5%B7%9E%E8%B6%8A%E7%A7%80%E5%8C%BA%E8%A5%BF%E6%B9%96%E8%B7%AF81%E5%8F%B7%20CityNote%E5%B8%8C%E8%AF%BA%E9%85%92%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 Map</a></div></div></article>
+<article class="ro-hl-card"><div class="ro-hl-img"><img src="./photos/pearl-river-cruise.jpg" alt="Early Dinner near Tianzi Pier" loading="lazy"><span class="ro-hl-day">Day 3</span></div><div class="ro-hl-body"><div class="ro-hl-title">Early Dinner near Tianzi Pier</div><div class="ro-hl-meta"><span>Food</span><a class="ro-hl-map" href="https://www.google.com/maps/search/?api=1&amp;query=Tianzi%20Pier%20Yuexiu%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Map</a></div></div></article>
+</div></section>
+<section class="ro-panel ro-reminders">
 <h2>Before you go</h2><ul>
 <li>Carry physical passports daily (needed for hotel check-in, attraction entry &amp; senior discounts)</li>
 <li>Baggage allowance: 1× 23kg checked + 1× 8kg carry-on (55×40×20 cm) + 1 personal item per person</li>
@@ -75,208 +99,236 @@ button:hover{background:var(--mist)}
 <li>Guangzhou hotels do not put disposable toothbrushes/combs in rooms by default — bring your own or ask reception</li>
 <li>Set up Alipay / WeChat Pay, roaming/eSIM, and Amap before departure</li>
 </ul></section>
-<section class="ro-section ro-day">
-<div class="ro-day-head"><span class="ro-day-index">01</span><div><h2>Day 1 — Wed, Jan 6: Arrive Guangzhou → Shunde Food &amp; Qinghui Garden</h2>
+<section class="ro-panel ro-day">
+<div class="ro-day-head"><span class="ro-day-num">Day 1</span><div><h2>Day 1 — Wed, Jan 6: Arrive Guangzhou → Shunde Food &amp; Qinghui Garden</h2>
 <p class="ro-day-note">Red-eye arrival (05:35 AM). Keep morning gentle and leave afternoon free for rest/napping after check-in.</p>
 </div></div>
-<ol class="ro-timeline">
-<li class="ro-stop">
-<div class="ro-time">01:15 – 05:35</div>
+<div class="ro-stops">
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/guangzhou-hero.jpg" alt="Flight CZ5036: Kuala Lumpur (T1) → Guangzhou Baiyun (T2)" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Flight CZ5036: Kuala Lumpur (T1) → Guangzhou Baiyun (T2)</span><span class="tag tag-transport">Transport</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Guangzhou%20Baiyun%20International%20Airport%20Terminal%202" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">01:15 – 05:35</span><span class="tag tag-transport">Transport</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Guangzhou%20Baiyun%20International%20Airport%20Terminal%202" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Flight CZ5036: Kuala Lumpur (T1) → Guangzhou Baiyun (T2)</h3>
 <p class="ro-stop-note">China Southern Airlines red-eye flight. Private van pickup at Baiyun T2 directly to Shunde (~1 hr 15 min; rest in the van).</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">08:00 AM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/canton-dimsum.jpg" alt="Shunde Morning Yum Cha (顺德早茶)" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Shunde Morning Yum Cha (顺德早茶)</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Daliang%20Shunde%20Foshan%20Guangdong%20China" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">08:00 AM</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Daliang%20Shunde%20Foshan%20Guangdong%20China" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Shunde Morning Yum Cha (顺德早茶)</h3>
 <p class="ro-stop-note">Warm tea, congee &amp; dim sum in Daliang, Shunde to wake up gently after the flight.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">10:00 AM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/shunde-garden.jpg" alt="Drop Luggage — Crystal Hotel Foshan Shunde Qinghui Garden" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Drop Luggage — Crystal Hotel Foshan Shunde Qinghui Garden</span><span class="tag tag-hotel">Hotel</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E4%B8%9C%E4%BD%9B%E5%B1%B1%E9%A1%BA%E5%BE%B7%E5%8C%BA%E5%A4%A7%E8%89%AF%E8%A1%97%E9%81%93%E6%B8%85%E6%99%96%E8%B7%AF38%E5%8F%B7%20%E6%A1%94%E5%AD%90%E6%B0%B4%E6%99%B6%E9%85%92%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">10:00 AM</span><span class="tag tag-hotel">Hotel</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E4%B8%9C%E4%BD%9B%E5%B1%B1%E9%A1%BA%E5%BE%B7%E5%8C%BA%E5%A4%A7%E8%89%AF%E8%A1%97%E9%81%93%E6%B8%85%E6%99%96%E8%B7%AF38%E5%8F%B7%20%E6%A1%94%E5%AD%90%E6%B0%B4%E6%99%B6%E9%85%92%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Drop Luggage — Crystal Hotel Foshan Shunde Qinghui Garden</h3>
 <p class="ro-stop-note">No. 38 Qinghui Road, Daliang, Shunde (广东佛山顺德区大良街道清晖路38号). Official check-in 15:00; ask if early check-in is available.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">10:30 AM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/shunde-garden.jpg" alt="Qinghui Garden (清晖园)" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Qinghui Garden (清晖园)</span><span class="tag tag-sight">Sight</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Qinghui%20Garden%20Shunde%20Foshan" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">10:30 AM</span><span class="tag tag-sight">Sight</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Qinghui%20Garden%20Shunde%20Foshan" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Qinghui Garden (清晖园)</h3>
 <p class="ro-stop-note">One of Guangdong’s four famous classical gardens — flat paths, pavilions &amp; koi ponds, right next to the hotel.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">12:30 PM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/canton-dimsum.jpg" alt="Shunde Lunch &amp; Double-Skin Milk (双皮奶)" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Shunde Lunch &amp; Double-Skin Milk (双皮奶)</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Huagai%20Road%20Pedestrian%20Street%20Shunde%20Foshan" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">12:30 PM</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Huagai%20Road%20Pedestrian%20Street%20Shunde%20Foshan" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Shunde Lunch &amp; Double-Skin Milk (双皮奶)</h3>
 <p class="ro-stop-note">Try classic Shunde double-skin milk at Minxin Old Shop (民信老铺) or Renxin (仁信) on Huagai Road.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">2:30 – 5:30 PM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/guangzhou-hero.jpg" alt="Hotel Check-in &amp; Recovery Nap" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Hotel Check-in &amp; Recovery Nap</span><span class="tag tag-rest">Rest</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E4%B8%9C%E4%BD%9B%E5%B1%B1%E9%A1%BA%E5%BE%B7%E5%8C%BA%E5%A4%A7%E8%89%AF%E8%A1%97%E9%81%93%E6%B8%85%E6%99%96%E8%B7%AF38%E5%8F%B7%20%E6%A1%94%E5%AD%90%E6%B0%B4%E6%99%B6%E9%85%92%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">2:30 – 5:30 PM</span><span class="tag tag-rest">Rest</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E4%B8%9C%E4%BD%9B%E5%B1%B1%E9%A1%BA%E5%BE%B7%E5%8C%BA%E5%A4%A7%E8%89%AF%E8%A1%97%E9%81%93%E6%B8%85%E6%99%96%E8%B7%AF38%E5%8F%B7%20%E6%A1%94%E5%AD%90%E6%B0%B4%E6%99%B6%E9%85%92%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Hotel Check-in &amp; Recovery Nap</h3>
 <p class="ro-stop-note">Check into rooms (after 15:00) and take a solid afternoon rest after the overnight flight.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">6:00 PM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/canton-dimsum.jpg" alt="Shunde Dinner &amp; Huagai Road Evening Stroll" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Shunde Dinner &amp; Huagai Road Evening Stroll</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Huagai%20Road%20Pedestrian%20Street%20Shunde%20Foshan" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">6:00 PM</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Huagai%20Road%20Pedestrian%20Street%20Shunde%20Foshan" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Shunde Dinner &amp; Huagai Road Evening Stroll</h3>
 <p class="ro-stop-note">Shunde porridge hotpot (毋米粥) or classic Shunde fish/roast goose feast, followed by a flat walk along Huagai Road.</p>
-</div></li>
-</ol>
+</div></article>
+</div>
 </section>
-<section class="ro-section ro-day">
-<div class="ro-day-head"><span class="ro-day-index">02</span><div><h2>Day 2 — Thu, Jan 7: Shunde → Baomo Garden → Guangzhou Beijing Road</h2>
+<section class="ro-panel ro-day">
+<div class="ro-day-head"><span class="ro-day-num">Day 2</span><div><h2>Day 2 — Thu, Jan 7: Shunde → Baomo Garden → Guangzhou Beijing Road</h2>
 <p class="ro-day-note">Leisurely Shunde morning, optional Lingnan garden stop on the way, check into Guangzhou hotel.</p>
 </div></div>
-<ol class="ro-timeline">
-<li class="ro-stop">
-<div class="ro-time">08:30 AM</div>
+<div class="ro-stops">
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/canton-dimsum.jpg" alt="Breakfast / Morning Tea &amp; Check-out" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Breakfast / Morning Tea &amp; Check-out</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E4%B8%9C%E4%BD%9B%E5%B1%B1%E9%A1%BA%E5%BE%B7%E5%8C%BA%E5%A4%A7%E8%89%AF%E8%A1%97%E9%81%93%E6%B8%85%E6%99%96%E8%B7%AF38%E5%8F%B7%20%E6%A1%94%E5%AD%90%E6%B0%B4%E6%99%B6%E9%85%92%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">08:30 AM</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E4%B8%9C%E4%BD%9B%E5%B1%B1%E9%A1%BA%E5%BE%B7%E5%8C%BA%E5%A4%A7%E8%89%AF%E8%A1%97%E9%81%93%E6%B8%85%E6%99%96%E8%B7%AF38%E5%8F%B7%20%E6%A1%94%E5%AD%90%E6%B0%B4%E6%99%B6%E9%85%92%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Breakfast / Morning Tea &amp; Check-out</h3>
 <p class="ro-stop-note">Relaxed morning in Shunde; pack up and check out of Crystal Hotel before 12:00.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">10:30 AM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/shunde-garden.jpg" alt="Shunfengshan Park (顺峰山公园) OR Baomo Garden (宝墨园)" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Shunfengshan Park (顺峰山公园) OR Baomo Garden (宝墨园)</span><span class="tag tag-sight">Sight</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Baomo%20Garden%20Panyu%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">10:30 AM</span><span class="tag tag-sight">Sight</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Baomo%20Garden%20Panyu%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Shunfengshan Park (顺峰山公园) OR Baomo Garden (宝墨园)</h3>
 <p class="ro-stop-note">Shunfengshan has a grand archway &amp; flat lakeside views; Baomo Garden (on the route to Guangzhou) is a flat traditional Lingnan garden with koi ponds.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">12:30 PM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/canton-dimsum.jpg" alt="Cantonese Lunch (Shunde / Panyu)" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Cantonese Lunch (Shunde / Panyu)</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Baomo%20Garden%20Panyu%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">12:30 PM</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Baomo%20Garden%20Panyu%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Cantonese Lunch (Shunde / Panyu)</h3>
 <p class="ro-stop-note">Relaxed sit-down round-table lunch before heading into downtown Guangzhou.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">3:00 PM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/old-guangzhou.jpg" alt="Check-in — CityNote Hotel (Beijing Road Pedestrian Guangzhou)" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Check-in — CityNote Hotel (Beijing Road Pedestrian Guangzhou)</span><span class="tag tag-hotel">Hotel</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E4%B8%9C%E5%B9%BF%E5%B7%9E%E8%B6%8A%E7%A7%80%E5%8C%BA%E8%A5%BF%E6%B9%96%E8%B7%AF81%E5%8F%B7%20CityNote%E5%B8%8C%E8%AF%BA%E9%85%92%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">3:00 PM</span><span class="tag tag-hotel">Hotel</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E4%B8%9C%E5%B9%BF%E5%B7%9E%E8%B6%8A%E7%A7%80%E5%8C%BA%E8%A5%BF%E6%B9%96%E8%B7%AF81%E5%8F%B7%20CityNote%E5%B8%8C%E8%AF%BA%E9%85%92%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Check-in — CityNote Hotel (Beijing Road Pedestrian Guangzhou)</h3>
 <p class="ro-stop-note">No. 81 Xihu Road, Yuexiu District (广东广州越秀区西湖路81号). Enjoy complimentary hotel afternoon tea (14:00–16:30) and rest.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">6:00 PM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/canton-dimsum.jpg" alt="Guangzhou Dinner near Beijing Road" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Guangzhou Dinner near Beijing Road</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Beijing%20Road%20Pedestrian%20Street%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">6:00 PM</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Beijing%20Road%20Pedestrian%20Street%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Guangzhou Dinner near Beijing Road</h3>
 <p class="ro-stop-note">Guangzhou Restaurant (广州酒家) or Bingsheng (炳胜) — roast goose, poached chicken, double-boiled soup.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">7:30 PM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/old-guangzhou.jpg" alt="Dafo Temple / Big Buddha Temple (大佛寺) &amp; Beijing Road" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Dafo Temple / Big Buddha Temple (大佛寺) &amp; Beijing Road</span><span class="tag tag-sight">Sight</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Dafo%20Temple%20Yuexiu%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">7:30 PM</span><span class="tag tag-sight">Sight</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Dafo%20Temple%20Yuexiu%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Dafo Temple / Big Buddha Temple (大佛寺) &amp; Beijing Road</h3>
 <p class="ro-stop-note">2-minute flat walk from CityNote Hotel! Stunning golden temple lights at night and ancient road ruins under glass.</p>
-</div></li>
-</ol>
+</div></article>
+</div>
 </section>
-<section class="ro-section ro-day">
-<div class="ro-day-head"><span class="ro-day-index">03</span><div><h2>Day 3 — Fri, Jan 8: Old Guangzhou Heritage &amp; Pearl River Night Cruise</h2>
+<section class="ro-panel ro-day">
+<div class="ro-day-head"><span class="ro-day-num">Day 3</span><div><h2>Day 3 — Fri, Jan 8: Old Guangzhou Heritage &amp; Pearl River Night Cruise</h2>
 <p class="ro-day-note">Classic Xiguan heritage on a weekday (fewer crowds) + zero-walking evening river cruise.</p>
 </div></div>
-<ol class="ro-timeline">
-<li class="ro-stop">
-<div class="ro-time">08:30 AM</div>
+<div class="ro-stops">
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/shunde-garden.jpg" alt="Yum Cha at Panxi Restaurant (泮溪酒家) or Tao Tao Ju" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Yum Cha at Panxi Restaurant (泮溪酒家) or Tao Tao Ju</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Panxi%20Restaurant%20Liwan%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">08:30 AM</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Panxi%20Restaurant%20Liwan%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Yum Cha at Panxi Restaurant (泮溪酒家) or Tao Tao Ju</h3>
 <p class="ro-stop-note">Classic lakeside Lingnan garden dim sum house. Arrive early for an 8-person round table.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">10:30 AM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/old-guangzhou.jpg" alt="Chen Clan Ancestral Hall (陈家祠)" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Chen Clan Ancestral Hall (陈家祠)</span><span class="tag tag-sight">Sight</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Chen%20Clan%20Ancestral%20Hall%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">10:30 AM</span><span class="tag tag-sight">Sight</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Chen%20Clan%20Ancestral%20Hall%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Chen Clan Ancestral Hall (陈家祠)</h3>
 <p class="ro-stop-note">Flat courtyards with famous wood, brick &amp; pottery carvings (allow 1.5 hrs). Carry passports.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">1:30 – 3:30 PM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/guangzhou-hero.jpg" alt="Midday Hotel Rest &amp; Afternoon Tea" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Midday Hotel Rest &amp; Afternoon Tea</span><span class="tag tag-rest">Rest</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E4%B8%9C%E5%B9%BF%E5%B7%9E%E8%B6%8A%E7%A7%80%E5%8C%BA%E8%A5%BF%E6%B9%96%E8%B7%AF81%E5%8F%B7%20CityNote%E5%B8%8C%E8%AF%BA%E9%85%92%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">1:30 – 3:30 PM</span><span class="tag tag-rest">Rest</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E4%B8%9C%E5%B9%BF%E5%B7%9E%E8%B6%8A%E7%A7%80%E5%8C%BA%E8%A5%BF%E6%B9%96%E8%B7%AF81%E5%8F%B7%20CityNote%E5%B8%8C%E8%AF%BA%E9%85%92%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Midday Hotel Rest &amp; Afternoon Tea</h3>
 <p class="ro-stop-note">Recharge back at CityNote Hotel (complimentary afternoon tea starts at 14:00).</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">4:00 PM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/old-guangzhou.jpg" alt="Yongqing Fang (永庆坊) &amp; Cantonese Opera Art Museum" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Yongqing Fang (永庆坊) &amp; Cantonese Opera Art Museum</span><span class="tag tag-sight">Sight</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Yongqing%20Fang%20Liwan%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">4:00 PM</span><span class="tag tag-sight">Sight</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Yongqing%20Fang%20Liwan%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Yongqing Fang (永庆坊) &amp; Cantonese Opera Art Museum</h3>
 <p class="ro-stop-note">Flat restored old-town alleys, Moon Bridge photo spot, charming teahouses.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">6:00 PM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/pearl-river-cruise.jpg" alt="Early Dinner near Tianzi Pier" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Early Dinner near Tianzi Pier</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Tianzi%20Pier%20Yuexiu%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">6:00 PM</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Tianzi%20Pier%20Yuexiu%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Early Dinner near Tianzi Pier</h3>
 <p class="ro-stop-note">Light Cantonese dinner before boarding the river boat.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">7:30 PM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/pearl-river-cruise.jpg" alt="Pearl River Night Cruise (珠江夜游 — Tianzi Pier)" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Pearl River Night Cruise (珠江夜游 — Tianzi Pier)</span><span class="tag tag-sight">Sight</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Tianzi%20Pier%20Yuexiu%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">7:30 PM</span><span class="tag tag-sight">Sight</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Tianzi%20Pier%20Yuexiu%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Pearl River Night Cruise (珠江夜游 — Tianzi Pier)</h3>
 <p class="ro-stop-note">Zero walking, seated skyline &amp; Canton Tower views. Bring warm jackets &amp; scarves for the evening breeze.</p>
-</div></li>
-</ol>
+</div></article>
+</div>
 </section>
-<section class="ro-section ro-day">
-<div class="ro-day-head"><span class="ro-day-index">04</span><div><h2>Day 4 — Sat, Jan 9: Shamian Island, Shopping &amp; Farewell Feast</h2>
+<section class="ro-panel ro-day">
+<div class="ro-day-head"><span class="ro-day-num">Day 4</span><div><h2>Day 4 — Sat, Jan 9: Shamian Island, Shopping &amp; Farewell Feast</h2>
 <p class="ro-day-note">Relaxed Saturday pace away from peak crowds.</p>
 </div></div>
-<ol class="ro-timeline">
-<li class="ro-stop">
-<div class="ro-time">08:30 AM</div>
+<div class="ro-stops">
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/canton-dimsum.jpg" alt="Yum Cha at Dian Dou De (点都德) or Lian Xiang Lou" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Yum Cha at Dian Dou De (点都德) or Lian Xiang Lou</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Dian%20Dou%20De%20Yuexiu%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">08:30 AM</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Dian%20Dou%20De%20Yuexiu%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Yum Cha at Dian Dou De (点都德) or Lian Xiang Lou</h3>
 <p class="ro-stop-note">Relaxed morning dim sum; pick up traditional pastries (wife cakes, almond cookies, 鸡仔饼).</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">10:30 AM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/shamian-island.jpg" alt="Shamian Island (沙面岛)" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Shamian Island (沙面岛)</span><span class="tag tag-sight">Sight</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Shamian%20Island%20Liwan%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">10:30 AM</span><span class="tag tag-sight">Sight</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Shamian%20Island%20Liwan%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Shamian Island (沙面岛)</h3>
 <p class="ro-stop-note">Quiet, flat, car-free tree-lined European heritage island — lots of benches, cafes &amp; group photo spots.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">12:30 PM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/shamian-island.jpg" alt="Cantonese Lunch near Shamian" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Cantonese Lunch near Shamian</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=White%20Swan%20Hotel%20Shamian%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">12:30 PM</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=White%20Swan%20Hotel%20Shamian%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Cantonese Lunch near Shamian</h3>
 <p class="ro-stop-note">Comfortable sit-down lunch around Shamian / White Swan area.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">2:30 PM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/old-guangzhou.jpg" alt="Dried Goods / Souvenirs OR Indoor Mall + Foot Massage" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Dried Goods / Souvenirs OR Indoor Mall + Foot Massage</span><span class="tag tag-shopping">Shopping</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Yide%20Road%20Yuexiu%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">2:30 PM</span><span class="tag tag-shopping">Shopping</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Yide%20Road%20Yuexiu%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Dried Goods / Souvenirs OR Indoor Mall + Foot Massage</h3>
 <p class="ro-stop-note">Yide Road (一德路) / Qingping Market (van drop-off) for dried scallops &amp; mushrooms, OR Taikoo Hui / Grandview Mall.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">5:30 PM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/pearl-river-cruise.jpg" alt="Huacheng Square (花城广场) &amp; Canton Tower Photo Stop" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Huacheng Square (花城广场) &amp; Canton Tower Photo Stop</span><span class="tag tag-sight">Sight</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Huacheng%20Square%20Tianhe%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">5:30 PM</span><span class="tag tag-sight">Sight</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Huacheng%20Square%20Tianhe%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Huacheng Square (花城广场) &amp; Canton Tower Photo Stop</h3>
 <p class="ro-stop-note">Wide flat plaza for dusk/lit-up Canton Tower group photos.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">6:30 PM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/canton-dimsum.jpg" alt="Farewell Cantonese Banquet" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Farewell Cantonese Banquet</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Taikoo%20Hui%20Tianhe%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">6:30 PM</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Taikoo%20Hui%20Tianhe%20Guangzhou" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Farewell Cantonese Banquet</h3>
 <p class="ro-stop-note">Celebrate the last night together at Taikoo Hui / IGC / Yuexiu (roast suckling pig, steamed fish &amp; soup).</p>
-</div></li>
-</ol>
+</div></article>
+</div>
 </section>
-<section class="ro-section ro-day">
-<div class="ro-day-head"><span class="ro-day-index">05</span><div><h2>Day 5 — Sun, Jan 10: Early Checkout &amp; Return Flight Home</h2>
+<section class="ro-panel ro-day">
+<div class="ro-day-head"><span class="ro-day-num">Day 5</span><div><h2>Day 5 — Sun, Jan 10: Early Checkout &amp; Return Flight Home</h2>
 <p class="ro-day-note">Flight departs 12:10 PM — leave hotel by 08:30 AM for a stress-free airport check-in.</p>
 </div></div>
-<ol class="ro-timeline">
-<li class="ro-stop">
-<div class="ro-time">07:30 AM</div>
+<div class="ro-stops">
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/canton-dimsum.jpg" alt="Breakfast &amp; Check-out — CityNote Hotel" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Breakfast &amp; Check-out — CityNote Hotel</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E4%B8%9C%E5%B9%BF%E5%B7%9E%E8%B6%8A%E7%A7%80%E5%8C%BA%E8%A5%BF%E6%B9%96%E8%B7%AF81%E5%8F%B7%20CityNote%E5%B8%8C%E8%AF%BA%E9%85%92%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">07:30 AM</span><span class="tag tag-food">Food</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E4%B8%9C%E5%B9%BF%E5%B7%9E%E8%B6%8A%E7%A7%80%E5%8C%BA%E8%A5%BF%E6%B9%96%E8%B7%AF81%E5%8F%B7%20CityNote%E5%B8%8C%E8%AF%BA%E9%85%92%E5%BA%97" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Breakfast &amp; Check-out — CityNote Hotel</h3>
 <p class="ro-stop-note">Hotel breakfast opens at 07:30 (or quick pastries nearby). Check passports, chargers &amp; luggage.</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">08:30 AM</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/guangzhou-hero.jpg" alt="Private Van to Guangzhou Baiyun Airport (T2)" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Private Van to Guangzhou Baiyun Airport (T2)</span><span class="tag tag-transport">Transport</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Guangzhou%20Baiyun%20International%20Airport%20Terminal%202" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">08:30 AM</span><span class="tag tag-transport">Transport</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Guangzhou%20Baiyun%20International%20Airport%20Terminal%202" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Private Van to Guangzhou Baiyun Airport (T2)</h3>
 <p class="ro-stop-note">~45–55 min drive. Arrive ~09:15 AM (3 hours before international departure).</p>
-</div></li>
-<li class="ro-stop">
-<div class="ro-time">12:10 – 16:15</div>
+</div></article>
+<article class="ro-stop">
+<img class="ro-stop-thumb" src="./photos/guangzhou-hero.jpg" alt="Flight CZ8347: Guangzhou (T2) → Kuala Lumpur (T1)" loading="lazy">
 <div class="ro-stop-body">
-<div class="ro-stop-head"><span class="ro-stop-title">Flight CZ8347: Guangzhou (T2) → Kuala Lumpur (T1)</span><span class="tag tag-transport">Transport</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Kuala%20Lumpur%20International%20Airport%20Terminal%201" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<div class="ro-stop-meta"><span class="ro-time">12:10 – 16:15</span><span class="tag tag-transport">Transport</span><a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Kuala%20Lumpur%20International%20Airport%20Terminal%201" target="_blank" rel="noopener noreferrer">📍 Google Maps</a></div>
+<h3 class="ro-stop-title">Flight CZ8347: Guangzhou (T2) → Kuala Lumpur (T1)</h3>
 <p class="ro-stop-note">China Southern Airlines (in-flight meal included). Welcome home!</p>
-</div></li>
-</ol>
+</div></article>
+</div>
 </section>
 </div>
 </body>
