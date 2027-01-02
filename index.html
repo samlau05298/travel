@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -11,129 +11,49 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <title>Travel Planner</title>
 <style>
   :root {
-    --paper: #ffffff;
-    --mist: #f3f5f7;
-    --ink: #0f172a;
-    --slate: #475569;
-    --muted: #64748b;
-    --line: #e2e8f0;
-    --line-soft: #f1f5f9;
-    --blue: #1d4ed8;
-    --blue-hover: #1e40af;
-    --blue-soft: #eff6ff;
+    --sand: #f4f2ec;
+    --card: rgba(255, 255, 255, 0.94);
+    --card-solid: #ffffff;
+    --ink: #132a2e;
+    --slate: #4c6468;
+    --muted: #6f8487;
+    --teal: #1f6b6b;
+    --teal-deep: #154e50;
+    --teal-soft: #e5f1f0;
+    --line: #e4e1d8;
     --private-bg: #fffbeb;
-    --private-edge: #eab308;
+    --private-edge: #e5a910;
     --private-ink: #854d0e;
     --danger: #b91c1c;
+    --shadow-sm: 0 6px 20px rgba(19, 42, 46, 0.06);
+    --shadow-md: 0 14px 36px rgba(19, 42, 46, 0.09);
     --fs: 15px;
-    --topbar-h: 58px;
   }
 
   * { box-sizing: border-box; }
 
   body {
     margin: 0;
-    background: var(--paper);
+    background: var(--sand);
     color: var(--ink);
-    font: var(--fs)/1.6 "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    font: var(--fs)/1.55 "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
   }
-  body.large-text { --fs: 19px; }
+  body.large-text { --fs: 18.5px; }
 
-  :focus-visible {
-    outline: 2px solid var(--blue);
-    outline-offset: 2px;
-  }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 
-  /* ---- Top Chrome (Slim, Calm, Uncluttered) ---- */
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    height: var(--topbar-h);
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--line);
-    padding: 0 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .topbar-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-  }
-
-  .brand {
-    font: 600 18px/1 "Fraunces", Georgia, serif;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-    white-space: nowrap;
-  }
-
-  .trip-picker {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-  }
-  .trip-picker select {
-    width: auto;
-    max-width: 260px;
-    padding: 6px 28px 6px 10px;
-    font-size: 13.5px;
-    font-weight: 600;
-    border-radius: 8px;
-    background: var(--mist);
-    border: 1px solid transparent;
-    color: var(--ink);
-    cursor: pointer;
-  }
-  .trip-picker select:hover { border-color: var(--line); background: #fff; }
-
-  .topbar-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  .segmented {
-    display: inline-flex;
-    background: var(--mist);
-    padding: 3px;
-    border-radius: 9px;
-    gap: 2px;
-  }
-  .segmented button {
-    border: none;
-    background: transparent;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font: 600 13px/1 inherit;
-    color: var(--slate);
-    cursor: pointer;
-  }
-  .segmented button.active {
-    background: #fff;
-    color: var(--ink);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-  }
-
+  /* ---- Reusable Buttons & Inputs ---- */
   .btn {
     font: 600 13px/1 inherit;
-    padding: 8px 13px;
-    border-radius: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
     border: 1px solid var(--line);
     background: #fff;
     color: var(--ink);
@@ -145,133 +65,611 @@
     gap: 6px;
     white-space: nowrap;
   }
-  .btn:hover { background: var(--mist); }
-  .btn:disabled { opacity: 0.5; cursor: wait; }
-  .btn-primary { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .btn-primary:hover { background: #1e293b; }
-  .btn-accent { background: var(--blue); border-color: var(--blue); color: #fff; }
-  .btn-accent:hover { background: var(--blue-hover); }
-  .btn-ghost { border-color: transparent; background: transparent; color: var(--slate); }
-  .btn-ghost:hover { background: var(--mist); color: var(--ink); }
+  .btn:hover { background: #eceae2; }
+  .btn:disabled { opacity: 0.55; cursor: wait; }
+  .btn-teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .btn-teal:hover { background: var(--teal-deep); }
+  .btn-soft { background: var(--teal-soft); border-color: transparent; color: var(--teal-deep); }
+  .btn-soft:hover { background: #d4e8e6; }
   .btn-danger { color: var(--danger); }
   .btn-danger:hover { background: #fef2f2; border-color: #fecaca; }
-  .btn-sm { padding: 6px 10px; font-size: 12.5px; }
-  .btn-block { width: 100%; padding: 11px 14px; font-size: 14px; }
+  .btn-sm { padding: 7px 12px; font-size: 12.5px; }
+  .btn-block { width: 100%; padding: 12px 16px; font-size: 14px; }
 
-  .status-pill {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  /* Clean overflow menu so topbar stays crisp */
-  .menu-wrap { position: relative; }
-  .menu-wrap summary {
-    list-style: none;
-    font: 600 13px/1 inherit;
-    padding: 8px 11px;
-    border-radius: 8px;
+  input[type="text"], input[type="email"], input[type="password"], input[type="url"], textarea, select {
+    width: 100%;
+    font: inherit;
+    font-size: 14px;
+    padding: 10px 13px;
     border: 1px solid var(--line);
+    border-radius: 12px;
     background: #fff;
     color: var(--ink);
-    cursor: pointer;
-    user-select: none;
   }
-  .menu-wrap summary::-webkit-details-marker { display: none; }
-  .menu-wrap summary:hover { background: var(--mist); }
-  .menu-panel {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 6px);
-    min-width: 205px;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 6px;
-    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+  textarea { resize: vertical; min-height: 76px; line-height: 1.55; }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(31, 107, 107, 0.14);
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .field label { font-size: 12.5px; font-weight: 600; color: var(--slate); }
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* ---- Auth & Setup Screens ---- */
+  .auth-shell {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background:
+      linear-gradient(180deg, rgba(244, 242, 236, 0.72), rgba(244, 242, 236, 0.96)),
+      url('./photos/guangzhou-hero.jpg') center/cover no-repeat;
+  }
+  .auth-box {
+    width: 100%;
+    max-width: 420px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 26px;
+    padding: 32px 28px;
+    box-shadow: var(--shadow-md);
+  }
+  .auth-box h1 {
+    margin: 0 0 8px;
+    font: 700 1.85rem/1.15 "Fraunces", Georgia, serif;
+    letter-spacing: -0.02em;
+  }
+  .auth-sub { margin: 0 0 22px; color: var(--slate); font-size: 14px; }
+  .err-msg {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+
+  /* ---- Owner App Shell (Left Rail Desktop + Floating Bottom Pill Mobile) ---- */
+  .app-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 18px 20px 110px 104px;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* Left vertical glass icon rail (Desktop, matches reference) */
+  .side-rail {
+    position: fixed;
+    left: 18px;
+    top: 22px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    z-index: 50;
+    align-items: center;
+    gap: 10px;
+    z-index: 30;
   }
-  .menu-panel button {
-    width: 100%;
-    text-align: left;
+  .rail-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 18px;
+    background: var(--teal);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font: 700 22px/1 "Fraunces", Georgia, serif;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 6px;
+  }
+  .rail-btn {
+    width: 68px;
+    padding: 11px 6px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px);
+    color: var(--slate);
+    font: 600 11.5px/1.2 inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    box-shadow: var(--shadow-sm);
+  }
+  .rail-btn .ic { font-size: 19px; line-height: 1; }
+  .rail-btn:hover { background: #fff; color: var(--ink); }
+  .rail-btn.active {
+    background: linear-gradient(160deg, var(--teal), var(--teal-deep));
+    color: #fff;
+    border-color: transparent;
+  }
+
+  /* Floating Bottom Glass Nav Pill (matches reference image) */
+  .bottom-dock {
+    position: fixed;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(228, 225, 216, 0.9);
+    border-radius: 999px;
+    padding: 7px 14px;
+    box-shadow: 0 14px 40px rgba(19, 42, 46, 0.16);
+    display: none;
+    align-items: center;
+    gap: 6px;
+    z-index: 35;
+  }
+  .dock-btn {
     border: none;
     background: transparent;
-    padding: 9px 10px;
-    border-radius: 7px;
-    font: 500 13px/1.2 inherit;
-    color: var(--ink);
+    color: var(--slate);
+    font: 600 11px/1.1 inherit;
+    padding: 7px 12px;
+    border-radius: 999px;
     cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
   }
-  .menu-panel button:hover { background: var(--mist); }
-  .menu-panel button.danger { color: var(--danger); }
-  .menu-panel button.danger:hover { background: #fef2f2; }
-  .menu-sep { height: 1px; background: var(--line-soft); margin: 4px 2px; }
-
-  /* ---- Split Atlas Layout (50/50 Editorial Workspace + Full-Height Live Map) ---- */
-  .workspace {
+  .dock-btn .ic { font-size: 17px; line-height: 1; }
+  .dock-btn.active { background: var(--teal-soft); color: var(--teal-deep); }
+  .dock-fab {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(145deg, var(--teal), var(--teal-deep));
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(31, 107, 107, 0.35);
+    margin: -14px 4px 0;
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(380px, 0.95fr);
-    min-height: calc(100vh - var(--topbar-h));
-  }
-  .workspace.preview-only {
-    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
   }
 
-  .dossier-pane {
-    padding: 28px clamp(18px, 3vw, 44px) 96px;
-    max-width: 780px;
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  /* Full-height right-hand Atlas — the single bold anchor */
-  .atlas-pane {
-    position: sticky;
-    top: var(--topbar-h);
-    height: calc(100vh - var(--topbar-h));
-    border-left: 1px solid var(--line);
-    background: var(--mist);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .atlas-bar {
-    padding: 12px 16px;
-    background: rgba(255, 255, 255, 0.95);
-    border-bottom: 1px solid var(--line);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    z-index: 5;
-  }
-  .atlas-bar-top {
+  /* ---- Top Greeting Header ---- */
+  .dash-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 14px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
   }
-  .atlas-heading {
-    font-size: 13.5px;
-    font-weight: 700;
-    color: var(--ink);
+  .greeting h1 {
+    margin: 0;
+    font: 700 clamp(1.55rem, 2.8vw, 2.15rem)/1.15 "Fraunces", Georgia, serif;
+    letter-spacing: -0.02em;
   }
-  .atlas-pills {
+  .greeting p { margin: 3px 0 0; color: var(--slate); font-size: 14px; }
+  .header-actions {
     display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-    scrollbar-width: none;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
-  .atlas-pills::-webkit-scrollbar { display: none; }
+  .trip-select-pill {
+    width: auto !important;
+    max-width: 250px;
+    border-radius: 999px !important;
+    padding: 9px 16px !important;
+    font-weight: 600;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+  .save-badge { font-size: 12px; font-weight: 600; color: var(--muted); }
 
+  /* ---- Home Visual Dashboard (Matches Reference Layout!) ---- */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .dash-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+  .glass-card {
+    background: var(--card);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Featured Destination Hero Card */
+  .hero-card {
+    background: var(--card-solid);
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    display: grid;
+    grid-template-columns: 1.1fr 0.95fr;
+    min-height: 270px;
+  }
+  .hero-left {
+    padding: 26px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .hero-kicker {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--teal);
+    margin-bottom: 6px;
+  }
+  .hero-title {
+    margin: 0 0 6px;
+    font: 700 clamp(1.65rem, 2.8vw, 2.2rem)/1.12 "Fraunces", Georgia, serif;
+    letter-spacing: -0.02em;
+  }
+  .hero-sub { margin: 0 0 18px; color: var(--slate); font-size: 14px; }
+  .hero-metrics {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .hero-metric { display: flex; align-items: center; gap: 8px; }
+  .hero-metric-ic {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--teal-soft);
+    color: var(--teal-deep);
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+  }
+  .hero-metric strong { display: block; font-size: 13.5px; line-height: 1.2; }
+  .hero-metric span { font-size: 11.5px; color: var(--muted); }
+  .hero-cta-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .hero-right { position: relative; min-height: 240px; }
+  .hero-right img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-loc-chip {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  }
+
+  /* Scenic Day-Jump Banner (Big Visual Immersion) */
+  .scenic-banner {
+    position: relative;
+    border-radius: 26px;
+    overflow: hidden;
+    min-height: 230px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 22px;
+    color: #fff;
+  }
+  .scenic-banner img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+  .scenic-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(19, 42, 46, 0.08) 15%, rgba(19, 42, 46, 0.82) 100%);
+    z-index: 1;
+  }
+  .scenic-content { position: relative; z-index: 2; }
+  .scenic-content h2 {
+    margin: 0 0 6px;
+    font: 700 1.45rem/1.2 "Fraunces", Georgia, serif;
+  }
+  .scenic-content p { margin: 0 0 14px; opacity: 0.92; font-size: 13.5px; max-width: 58ch; }
+  .scenic-days { display: flex; gap: 7px; flex-wrap: wrap; }
+  .scenic-day-chip {
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    font: 600 12.5px/1 inherit;
+    padding: 8px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .scenic-day-chip:hover { background: #fff; color: var(--teal-deep); }
+
+  /* Deep Ocean Teal Live Weather Widget (Matches Reference Top-Right!) */
+  .weather-card {
+    background: linear-gradient(145deg, #257a79, #154e50);
+    color: #fff;
+    border-radius: 24px;
+    padding: 20px 22px;
+    box-shadow: 0 14px 32px rgba(21, 78, 80, 0.28);
+  }
+  .weather-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .weather-main { display: flex; align-items: center; gap: 12px; }
+  .weather-ic { font-size: 40px; line-height: 1; }
+  .weather-temp { font-size: 38px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+  .weather-desc { font-size: 13px; opacity: 0.9; margin-top: 3px; }
+  .weather-place { text-align: right; }
+  .weather-place strong { display: block; font-size: 15px; }
+  .weather-place span { font-size: 12px; opacity: 0.85; }
+  .weather-hours {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    text-align: center;
+  }
+  .w-slot { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+  .w-slot .w-t { opacity: 0.8; font-size: 11px; }
+  .w-slot .w-i { font-size: 18px; }
+  .w-slot .w-deg { font-weight: 700; }
+
+  /* Dashboard Mini Interactive Map Card (Matches "Island Map" in Reference!) */
+  .map-widget-card {
+    background: var(--card-solid);
+    border-radius: 24px;
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .widget-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .widget-head h3 { margin: 0; font: 700 1.05rem/1.2 "Fraunces", Georgia, serif; }
+  .widget-link {
+    border: none;
+    background: transparent;
+    color: var(--teal);
+    font: 700 12.5px/1 inherit;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+  .mini-map-box {
+    position: relative;
+    height: 220px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #dcebea;
+  }
+  #miniMap { width: 100%; height: 100%; z-index: 1; }
+  .mini-map-cta {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    z-index: 5;
+    background: rgba(255, 255, 255, 0.95);
+    border: none;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font: 700 12px/1 inherit;
+    color: var(--teal-deep);
+    box-shadow: 0 6px 16px rgba(19, 42, 46, 0.16);
+    cursor: pointer;
+  }
+  .mini-map-cta:hover { background: #fff; }
+
+  /* Upcoming Trip / Quick Share Mini Card */
+  .upcoming-card {
+    background: var(--card-solid);
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .upcoming-row {
+    display: grid;
+    grid-template-columns: 74px 1fr auto;
+    gap: 12px;
+    align-items: center;
+  }
+  .upcoming-thumb {
+    width: 74px;
+    height: 74px;
+    border-radius: 14px;
+    object-fit: cover;
+    display: block;
+  }
+  .upcoming-info strong { display: block; font-size: 14.5px; margin-bottom: 4px; }
+  .upcoming-meta { font-size: 12px; color: var(--slate); display: flex; flex-direction: column; gap: 2px; }
+
+  /* Bottom Full-Width Photo Highlights Strip (Matches "Popular Experiences"!) */
+  .highlights-section { margin-top: 22px; }
+  .sec-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .sec-bar h2 { margin: 0; font: 700 1.35rem/1.2 "Fraunces", Georgia, serif; }
+  .hl-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .hl-card {
+    background: var(--card-solid);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+  }
+  .hl-img { position: relative; height: 148px; overflow: hidden; }
+  .hl-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hl-day-tag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(19, 42, 46, 0.78);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .hl-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .hl-title { font-weight: 700; font-size: 14px; line-height: 1.3; }
+  .hl-foot {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .hl-map-link { color: var(--teal); font-weight: 700; text-decoration: none; }
+  .hl-map-link:hover { text-decoration: underline; }
+
+  /* ---- Visual Itinerary + Editor View ---- */
+  .view-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .segmented {
+    display: inline-flex;
+    background: #e7e4dc;
+    padding: 4px;
+    border-radius: 999px;
+    gap: 2px;
+  }
+  .segmented button {
+    border: none;
+    background: transparent;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font: 600 13px/1 inherit;
+    color: var(--slate);
+    cursor: pointer;
+  }
+  .segmented button.active {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(19, 42, 46, 0.1);
+  }
+
+  .ed-panel {
+    background: var(--card-solid);
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 16px;
+  }
+  .ed-panel h2 { margin: 0 0 14px; font: 700 1.2rem/1.25 "Fraunces", Georgia, serif; }
+
+  .private-strip {
+    background: var(--private-bg);
+    border: 1px solid #f4dc89;
+    border-left: 4px solid var(--private-edge);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-top: 12px;
+  }
+  .private-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--private-ink); margin-bottom: 6px; }
+  .private-strip textarea, .private-strip input { background: rgba(255, 255, 255, 0.9); border-color: #f1d87a; }
+
+  .day-edit-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .day-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: #fff;
+    font: 700 13px/32px inherit;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .stop-edit-card {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 16px;
+    background: #faf9f5;
+    border: 1px solid #ebe8df;
+    margin-bottom: 10px;
+    align-items: start;
+  }
+  .stop-edit-thumb {
+    width: 92px;
+    height: 82px;
+    border-radius: 12px;
+    object-fit: cover;
+    display: block;
+  }
+  .stop-top {
+    display: grid;
+    grid-template-columns: 112px 108px 1fr auto;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+  .stop-controls { display: flex; gap: 4px; }
+  .stop-sub-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .stop-map-row { display: flex; gap: 6px; align-items: center; }
+
+  /* ---- Full Atlas Map Tab ---- */
+  .atlas-shell {
+    background: var(--card-solid);
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) 360px;
+    min-height: 620px;
+  }
+  .atlas-main { display: flex; flex-direction: column; min-height: 460px; }
+  .atlas-top {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .atlas-pills { display: flex; gap: 6px; flex-wrap: wrap; }
   .day-pill {
     font: 600 12.5px/1 inherit;
-    padding: 6px 11px;
+    padding: 7px 12px;
     border-radius: 999px;
     border: 1px solid var(--line);
     background: #fff;
@@ -280,23 +678,34 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    white-space: nowrap;
   }
-  .day-pill:hover { border-color: #cbd5e1; color: var(--ink); }
-  .day-pill.active { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .day-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .day-pill.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .day-dot { width: 8px; height: 8px; border-radius: 50%; }
+  #routeMap { flex: 1; min-height: 420px; width: 100%; z-index: 1; }
 
-  .atlas-map-wrap {
-    position: relative;
-    flex: 1 1 56%;
-    min-height: 260px;
+  .atlas-side {
+    border-left: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    max-height: 680px;
   }
-  #routeMap {
-    width: 100%;
-    height: 100%;
-    z-index: 1;
+  .atlas-side-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
-
+  .atlas-status { font-size: 12.5px; font-weight: 600; color: var(--slate); }
+  .atlas-list {
+    overflow-y: auto;
+    padding: 10px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
   .map-pin {
     width: 26px;
     height: 26px;
@@ -305,53 +714,21 @@
     font: 700 12px/22px "Plus Jakarta Sans", sans-serif;
     text-align: center;
     border: 2px solid #fff;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3);
+    box-shadow: 0 2px 8px rgba(19, 42, 46, 0.3);
   }
   .map-pin-active {
     width: 30px;
     height: 30px;
     line-height: 24px;
     border-width: 3px;
-    box-shadow: 0 0 0 5px rgba(29, 78, 216, 0.24), 0 3px 10px rgba(15, 23, 42, 0.32);
+    box-shadow: 0 0 0 5px rgba(31, 107, 107, 0.25), 0 3px 10px rgba(19, 42, 46, 0.35);
   }
-
-  .atlas-drawer {
-    flex: 0 1 44%;
-    min-height: 170px;
-    background: #fff;
-    border-top: 1px solid var(--line);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .atlas-drawer-head {
-    padding: 10px 16px;
-    border-bottom: 1px solid var(--line-soft);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .atlas-status {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--slate);
-  }
-  .atlas-list {
-    overflow-y: auto;
-    padding: 8px 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
   .route-item-btn {
     width: 100%;
     text-align: left;
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: 12px;
     padding: 8px 10px;
     font: 13px/1.35 inherit;
     color: var(--ink);
@@ -360,13 +737,12 @@
     align-items: flex-start;
     gap: 10px;
   }
-  .route-item-btn:hover { background: var(--mist); }
-  .route-item-btn.is-active { background: var(--blue-soft); border-color: #bfdbfe; }
+  .route-item-btn:hover { background: var(--sand); }
+  .route-item-btn.is-active { background: var(--teal-soft); border-color: #b8dad7; }
   .route-num {
     flex-shrink: 0;
     width: 22px;
     height: 22px;
-    margin-top: 1px;
     border-radius: 50%;
     color: #fff;
     font-size: 11px;
@@ -379,376 +755,174 @@
   .route-leg {
     margin-left: 20px;
     padding: 3px 0 3px 14px;
-    border-left: 2px dashed #cbd5e1;
+    border-left: 2px dashed #b9d1cf;
     font-size: 12px;
-    font-weight: 600;
-    color: var(--blue);
+    font-weight: 700;
+    color: var(--teal);
   }
   .route-leg.same { color: var(--muted); font-weight: 500; }
 
-  /* ---- Editorial Owner Dossier (Zero Boxy SaaS Card Spam) ---- */
-  .share-strip {
-    background: var(--blue-soft);
-    border: 1px solid #bfdbfe;
-    border-radius: 10px;
-    padding: 12px 14px;
-    margin-bottom: 24px;
+  /* ---- Trips Gallery Tab ---- */
+  .trips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
   }
-  .share-strip-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-    flex-wrap: wrap;
-  }
-  .share-strip-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--blue);
-  }
-  .share-row {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .share-row input {
-    flex: 1;
-    min-width: 160px;
-    background: #fff;
-    font-size: 13.5px;
-    font-weight: 500;
-  }
-  .share-url-preview {
-    margin-top: 8px;
-    font-size: 12.5px;
-    color: var(--slate);
-    word-break: break-all;
-  }
-  .share-url-preview a { color: var(--blue); font-weight: 600; text-decoration: none; }
-  .share-url-preview a:hover { text-decoration: underline; }
-
-  .ed-section {
-    padding-bottom: 26px;
-    margin-bottom: 26px;
-    border-bottom: 1px solid var(--line);
-  }
-  .ed-section:last-child { border-bottom: none; }
-
-  .ed-title-input {
-    width: 100%;
-    border: none;
-    border-bottom: 1px solid transparent;
-    padding: 2px 0 6px;
-    margin-bottom: 14px;
-    background: transparent;
-    font: 600 clamp(1.65rem, 2.8vw, 2.2rem)/1.15 "Fraunces", Georgia, serif;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-  .ed-title-input:hover { border-bottom-color: var(--line); }
-  .ed-title-input:focus { outline: none; border-bottom-color: var(--blue); }
-
-  .ed-section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 12px;
-    gap: 10px;
-  }
-  .ed-section-head h2 {
-    margin: 0;
-    font: 600 1.15rem/1.3 "Fraunces", Georgia, serif;
-    color: var(--ink);
-  }
-
-  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
-  .field label { font-size: 12.5px; font-weight: 600; color: var(--slate); }
-
-  input[type="text"], input[type="email"], input[type="password"], input[type="url"], textarea, select {
-    width: 100%;
-    font: inherit;
-    font-size: 14px;
-    padding: 9px 11px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: #fff;
-    color: var(--ink);
-  }
-  textarea { resize: vertical; min-height: 76px; line-height: 1.55; }
-  input:focus, textarea:focus, select:focus {
-    outline: none;
-    border-color: var(--blue);
-    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
-  }
-
-  /* Functional amber-edge strip strictly for Private Owner Notes */
-  .private-strip {
-    background: var(--private-bg);
-    border-left: 3px solid var(--private-edge);
-    border-radius: 0 8px 8px 0;
-    padding: 12px 14px;
-    margin: 14px 0 0;
-  }
-  .private-strip-label {
-    display: block;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--private-ink);
-    margin-bottom: 6px;
-  }
-  .private-strip textarea, .private-strip input {
-    background: rgba(255, 255, 255, 0.85);
-    border-color: #fde68a;
-  }
-
-  .reminder-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
-
-  .day-block {
-    padding-bottom: 28px;
-    margin-bottom: 28px;
-    border-bottom: 1px solid var(--line);
-  }
-  .day-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-  .day-badge {
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    color: #fff;
-    font: 700 13px/30px "Plus Jakarta Sans", sans-serif;
-    text-align: center;
-    flex-shrink: 0;
-  }
-  .day-title-input {
-    border: none !important;
-    border-bottom: 1px solid transparent !important;
-    border-radius: 0 !important;
-    padding: 4px 0 !important;
-    font: 600 1.2rem/1.25 "Fraunces", Georgia, serif !important;
-    color: var(--ink) !important;
-    box-shadow: none !important;
-  }
-  .day-title-input:hover { border-bottom-color: var(--line) !important; }
-  .day-title-input:focus { border-bottom-color: var(--blue) !important; }
-
-  .stop-list {
+  .trip-tile {
+    background: var(--card-solid);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 2px solid transparent;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-top: 14px;
   }
-  .stop-item {
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 12px;
-    background: var(--mist);
+  .trip-tile.active { border-color: var(--teal); }
+  .trip-tile-img { height: 155px; position: relative; }
+  .trip-tile-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .trip-tile-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--teal);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
   }
-  .stop-top {
-    display: grid;
-    grid-template-columns: 112px 110px 1fr auto;
-    gap: 8px;
-    margin-bottom: 8px;
-    align-items: center;
-  }
-  .stop-controls { display: flex; gap: 4px; }
-  .stop-map-row {
-    display: flex;
-    gap: 6px;
-    margin-top: 8px;
-    align-items: center;
-  }
-  .stop-map-row input { font-size: 13px; }
-  .stop-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .trip-tile-body { padding: 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .trip-tile-body h3 { margin: 0; font: 700 1.1rem/1.25 "Fraunces", Georgia, serif; }
+  .trip-tile-meta { font-size: 12.5px; color: var(--slate); }
+  .trip-tile-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
 
-  /* ---- Auth & Setup Screens (Clean, Grounded, Zero Clutter) ---- */
-  .auth-shell {
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
-    padding: 24px;
-    background: var(--mist);
-  }
-  .auth-box {
-    width: 100%;
-    max-width: 420px;
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 32px 28px;
-  }
-  .auth-box h1 {
-    margin: 0 0 8px;
-    font: 600 1.75rem/1.15 "Fraunces", Georgia, serif;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-  .auth-sub { margin: 0 0 22px; color: var(--slate); font-size: 14px; }
-  .err-msg {
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #991b1b;
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-size: 13px;
-    margin-bottom: 14px;
-  }
-
-  /* ---- Client Read-Only Dossier (Mirrors Exported HTML) ---- */
-  .client-wrap { max-width: 740px; margin: 0 auto; padding: 24px 20px 68px; }
+  /* ---- Client Read-Only Styles (Shared by ?trip=slug and Visual Itinerary) ---- */
+  .client-wrap { max-width: 860px; margin: 0 auto; padding: 18px 16px 68px; }
   .client-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
-    padding-bottom: 16px;
-    margin-bottom: 28px;
-    border-bottom: 1px solid var(--line);
+    gap: 10px;
+    margin-bottom: 18px;
     flex-wrap: wrap;
   }
-  .client-badge { font-size: 13px; font-weight: 600; color: var(--slate); }
-
-  .preview-notice {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    background: var(--mist);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 10px 14px;
-    margin-bottom: 24px;
-    font-size: 13px;
-    color: var(--slate);
-    flex-wrap: wrap;
+  .client-badge {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--teal);
+    background: var(--teal-soft);
+    padding: 6px 12px;
+    border-radius: 999px;
   }
-
-  .ro-masthead { margin-bottom: 34px; }
-  .ro-masthead h1 {
-    margin: 0 0 18px;
-    font: 600 clamp(1.9rem, 4vw, 2.55rem)/1.12 "Fraunces", Georgia, serif;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-  .ro-facts {
+  .ro-hero {
+    background: var(--card-solid);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 14px 28px;
-    margin: 0 0 18px;
-    padding: 16px 0;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-  }
-  .ro-facts dt { font-size: 12.5px; font-weight: 600; color: var(--slate); margin: 0 0 3px; }
-  .ro-facts dd { margin: 0; font-weight: 600; color: var(--ink); }
-  .ro-logistics { background: var(--mist); border-radius: 10px; padding: 14px 16px; }
-  .ro-logistics-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--slate); margin-bottom: 4px; }
-  .ro-logistics p { margin: 0; color: var(--ink); font-size: 0.95em; }
-
-  .ro-section { margin-bottom: 34px; padding-top: 24px; border-top: 1px solid var(--line); }
-  .ro-reminders h2 { margin: 0 0 12px; font: 600 1.3em/1.25 "Fraunces", Georgia, serif; }
-  .ro-reminders ul { margin: 0; padding-left: 20px; color: #334155; }
-  .ro-reminders li { margin: 8px 0; }
-
-  .ro-day-head {
-    display: grid;
-    grid-template-columns: 44px 1fr;
-    gap: 14px;
-    align-items: baseline;
+    grid-template-columns: 1.15fr 1fr;
     margin-bottom: 18px;
   }
-  .ro-day-index { font: 600 1.35em/1 "Fraunces", Georgia, serif; color: var(--blue); }
-  .ro-day-head h2 { margin: 0; font: 600 1.35em/1.25 "Fraunces", Georgia, serif; letter-spacing: -0.015em; }
-  .ro-day-note { margin: 6px 0 0; color: var(--slate); font-size: 0.95em; }
+  .ro-hero-content { padding: 28px 26px; display: flex; flex-direction: column; justify-content: center; order: 1; }
+  .ro-hero-media { order: 2; min-height: 240px; }
+  .ro-hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ro-kicker { font-size: 12px; font-weight: 700; color: var(--teal); margin-bottom: 6px; }
+  .ro-hero h1 { margin: 0 0 14px; font: 700 clamp(1.7rem, 3.4vw, 2.35rem)/1.12 "Fraunces", Georgia, serif; letter-spacing: -0.02em; }
+  .ro-stats { display: flex; flex-wrap: wrap; gap: 14px 22px; margin-bottom: 16px; }
+  .ro-stat strong { display: block; font-size: 0.95em; }
+  .ro-stat span { font-size: 12px; color: var(--muted); }
+  .ro-date-pill { display: inline-flex; align-self: flex-start; background: var(--teal); color: #fff; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; }
 
-  .ro-timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-  .ro-stop {
-    display: grid;
-    grid-template-columns: 120px 1fr;
-    gap: 18px;
-    padding: 14px 0;
-    border-top: 1px solid var(--line-soft);
-  }
-  .ro-stop:first-child { border-top: none; padding-top: 0; }
-  .ro-time { font-weight: 600; color: var(--slate); font-size: 0.9em; padding-top: 2px; }
-  .ro-stop-head { display: flex; align-items: baseline; gap: 8px 10px; flex-wrap: wrap; }
-  .ro-stop-title { font-weight: 700; font-size: 1.03em; color: var(--ink); }
-  .ro-stop-note { margin: 5px 0 0; color: #334155; font-size: 0.95em; max-width: 65ch; }
+  .ro-panel { background: var(--card-solid); border-radius: 22px; padding: 22px 24px; box-shadow: var(--shadow-sm); margin-bottom: 18px; }
+  .ro-panel h2 { margin: 0 0 10px; font: 700 1.25em/1.25 "Fraunces", Georgia, serif; }
+  .ro-logistics p { margin: 0; color: var(--slate); font-size: 0.95em; }
+  .ro-highlights { margin-bottom: 20px; }
+  .ro-sec-head h2 { margin: 0 0 12px; font: 700 1.25em/1.25 "Fraunces", Georgia, serif; }
+  .ro-hl-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .ro-hl-card { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-sm); }
+  .ro-hl-img { position: relative; height: 130px; }
+  .ro-hl-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ro-hl-day { position: absolute; top: 8px; left: 8px; background: rgba(19, 42, 46, 0.78); color: #fff; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; }
+  .ro-hl-body { padding: 10px 12px; }
+  .ro-hl-title { font-weight: 700; font-size: 13px; line-height: 1.3; margin-bottom: 6px; }
+  .ro-hl-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); }
+  .ro-hl-map { color: var(--teal); font-weight: 700; text-decoration: none; }
 
-  .tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--mist); color: var(--slate); }
+  .ro-reminders ul { margin: 8px 0 0; padding-left: 20px; color: #324a4e; }
+  .ro-reminders li { margin: 7px 0; }
+  .ro-day-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+  .ro-day-num { background: var(--teal); color: #fff; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; white-space: nowrap; margin-top: 2px; }
+  .ro-day-note { margin: 4px 0 0; color: var(--slate); font-size: 0.93em; }
+  .ro-stops { display: flex; flex-direction: column; gap: 14px; }
+  .ro-stop { display: grid; grid-template-columns: 108px 1fr; gap: 14px; padding: 12px; border-radius: 16px; background: #faf9f6; border: 1px solid #eceae2; align-items: start; }
+  .ro-stop-thumb { width: 108px; height: 82px; border-radius: 12px; object-fit: cover; display: block; }
+  .ro-stop-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .ro-time { font-weight: 700; font-size: 12.5px; color: var(--teal); }
+  .ro-stop-title { margin: 0; font-size: 1.02em; font-weight: 700; line-height: 1.3; }
+  .ro-stop-note { margin: 4px 0 0; color: #41585c; font-size: 0.92em; }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e8eeed; color: #334e52; }
   .tag-food { background: #fef3c7; color: #92400e; }
-  .tag-sight { background: #e0f2fe; color: #0369a1; }
-  .tag-transport { background: #ede9fe; color: #6d28d9; }
+  .tag-sight { background: #dff2f6; color: #0e5a6f; }
+  .tag-transport { background: #ede9fe; color: #5b21b6; }
   .tag-hotel { background: #ffedd5; color: #9a3412; }
-  .tag-rest { background: #dcfce7; color: #15803d; }
-  .tag-shopping { background: #fce7f3; color: #be185d; }
-
+  .tag-rest { background: #dcfce7; color: #166534; }
+  .tag-shopping { background: #fce7f3; color: #9d174d; }
   .map-link {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--blue);
-    background: var(--blue-soft);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--teal);
+    background: var(--teal-soft);
     padding: 3px 10px;
-    border-radius: 6px;
+    border-radius: 999px;
     text-decoration: none;
   }
-  .map-link:hover { background: #dbeafe; text-decoration: underline; }
+  .map-link:hover { background: #d0e7e5; }
 
-  .mobile-map-btn { display: none; }
   .hidden { display: none !important; }
   #printView { display: none; }
 
-  /* ---- Responsive Mobile (Full-Screen Map Toggle on Phone) ---- */
-  @media (max-width: 1024px) {
-    .topbar { padding: 0 12px; height: auto; min-height: var(--topbar-h); padding-top: 8px; padding-bottom: 8px; flex-wrap: wrap; }
-    .brand { display: none; }
-    .trip-picker select { max-width: 190px; }
-    .workspace { grid-template-columns: minmax(0, 1fr); }
-    .dossier-pane { padding: 20px 16px 80px; }
-    .atlas-pane {
-      position: fixed;
-      inset: 0;
-      height: 100dvh;
-      border-left: none;
-      z-index: 40;
-    }
-    .atlas-pane.mobile-hidden { display: none; }
-    .mobile-map-btn { display: inline-flex; }
+  /* ---- Responsive Mobile / Tablet ---- */
+  @media (max-width: 980px) {
+    .side-rail { display: none; }
+    .bottom-dock { display: flex; }
+    .app-shell { padding: 14px 14px 110px; }
+    .dash-grid { grid-template-columns: 1fr; }
+    .hl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .atlas-shell { grid-template-columns: 1fr; }
+    .atlas-side { border-left: none; border-top: 1px solid var(--line); max-height: none; }
   }
 
-  @media (max-width: 640px) {
-    .field-grid { grid-template-columns: 1fr; }
+  @media (max-width: 720px) {
+    .hero-card, .ro-hero { grid-template-columns: 1fr; }
+    .hero-right, .ro-hero-media { order: 1; height: 210px; min-height: 210px; }
+    .hero-left, .ro-hero-content { order: 2; padding: 20px; }
+    .ro-hl-grid { grid-template-columns: repeat(2, 1fr); }
+    .stop-edit-card { grid-template-columns: 1fr; }
+    .stop-edit-thumb { width: 100%; height: 140px; }
     .stop-top { grid-template-columns: 1fr 1fr; }
     .stop-top input.stop-title { grid-column: 1 / -1; }
-    .ro-day-head { grid-template-columns: 1fr; gap: 4px; }
-    .ro-stop { grid-template-columns: 1fr; gap: 4px; }
-    .status-pill { display: none; }
+    .stop-sub-row, .field-grid { grid-template-columns: 1fr; }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    * { scroll-behavior: auto !important; transition: none !important; }
+  @media (max-width: 520px) {
+    .ro-stop { grid-template-columns: 84px 1fr; gap: 10px; }
+    .ro-stop-thumb { width: 84px; height: 72px; }
   }
 
   @media print {
     body { background: #fff; padding: 0; }
-    .topbar, .client-bar, #authScreen, #setupScreen, #ownerApp, #clientScreen { display: none !important; }
+    #clientScreen, #setupScreen, #authScreen, #ownerApp { display: none !important; }
     #printView { display: block !important; max-width: 100%; padding: 0; }
-    .ro-section { break-inside: avoid; }
+    .ro-hero, .ro-panel, .ro-hl-card { box-shadow: none; border: 1px solid #d5d2c8; break-inside: avoid; }
   }
 </style>
 </head>
 <body>
 
-<!-- 1. Client Shared Read-Only View (?trip=slug — No login required) -->
+<!-- 1. Client Read-Only View (?trip=slug — Zero Login Required) -->
 <main id="clientScreen" class="client-wrap hidden">
   <div class="client-bar">
     <span class="client-badge">Read-Only Itinerary</span>
@@ -757,6 +931,7 @@
       <button id="btnClientPrint" class="btn btn-sm" type="button">Print / PDF</button>
     </div>
   </div>
+  <div id="clientWeather" style="margin-bottom:18px"></div>
   <div id="clientBody"></div>
 </main>
 
@@ -764,7 +939,7 @@
 <section id="setupScreen" class="auth-shell hidden">
   <div class="auth-box">
     <h1>Connect Cloud Sync</h1>
-    <p class="auth-sub">Enter your Supabase Project URL and Publishable Key. Friends and clients view shared links without signing in.</p>
+    <p class="auth-sub">Enter your Supabase Project URL and Publishable Key. Friends and clients open shared trip links with no login.</p>
     <div id="setupErr" class="err-msg hidden"></div>
     <form id="setupForm">
       <div class="field">
@@ -775,7 +950,7 @@
         <label for="sbKey">Publishable key</label>
         <input id="sbKey" type="text" required placeholder="sb_publishable_...">
       </div>
-      <button class="btn btn-primary btn-block" type="submit">Connect</button>
+      <button class="btn btn-teal btn-block" type="submit">Connect</button>
     </form>
   </div>
 </section>
@@ -784,7 +959,7 @@
 <section id="authScreen" class="auth-shell hidden">
   <div class="auth-box">
     <h1>Travel Planner</h1>
-    <p class="auth-sub">Sign in to manage your trips, private notes, and route maps.</p>
+    <p class="auth-sub">Sign in to manage your trips, private notes, live weather, and route maps.</p>
     <div id="authErr" class="err-msg hidden"></div>
     <form id="loginForm">
       <div class="field">
@@ -795,95 +970,156 @@
         <label for="loginPassword">Password</label>
         <input id="loginPassword" type="password" required autocomplete="current-password">
       </div>
-      <button id="btnLoginSubmit" class="btn btn-primary btn-block" type="submit">Sign in</button>
+      <button id="btnLoginSubmit" class="btn btn-teal btn-block" type="submit">Sign in</button>
     </form>
-    <button id="btnReconfig" class="btn btn-ghost btn-block" type="button" style="margin-top:8px">Change Supabase connection</button>
+    <button id="btnReconfig" class="btn btn-block" type="button" style="margin-top:10px">Change Supabase connection</button>
   </div>
 </section>
 
-<!-- 4. Owner Workspace (Split Editorial Dossier + Full-Height Atlas) -->
+<!-- 4. Owner Visual Travel Dashboard App -->
 <div id="ownerApp" class="hidden">
-  <header class="topbar">
-    <div class="topbar-left">
-      <span class="brand">Atlas</span>
-      <div id="tripPicker" class="trip-picker">
-        <select id="tripSelect" aria-label="Switch trip"></select>
-        <button id="btnNewTrip" class="btn btn-sm" type="button">New trip</button>
+  <!-- Desktop Left Icon Rail -->
+  <nav class="side-rail" aria-label="Main navigation">
+    <div class="rail-logo" title="Travel Planner">✈</div>
+    <button class="rail-btn active" data-nav="home" type="button"><span class="ic">🏠</span><span>Home</span></button>
+    <button class="rail-btn" data-nav="itinerary" type="button"><span class="ic">📅</span><span>Itinerary</span></button>
+    <button class="rail-btn" data-nav="map" type="button"><span class="ic">🗺️</span><span>Map</span></button>
+    <button class="rail-btn" data-nav="trips" type="button"><span class="ic">🧳</span><span>Trips</span></button>
+    <button class="rail-btn" data-nav="share" type="button"><span class="ic">🔒</span><span>Share</span></button>
+  </nav>
+
+  <!-- Mobile / Tablet Floating Bottom Pill Dock -->
+  <nav class="bottom-dock" aria-label="Mobile navigation">
+    <button class="dock-btn active" data-nav="home" type="button"><span class="ic">🧭</span><span>Explore</span></button>
+    <button class="dock-btn" data-nav="itinerary" type="button"><span class="ic">📅</span><span>Itinerary</span></button>
+    <button class="dock-fab" data-nav="map" type="button" title="Open World & Route Map" aria-label="Open Map">✈</button>
+    <button class="dock-btn" data-nav="trips" type="button"><span class="ic">🧳</span><span>Trips</span></button>
+    <button class="dock-btn" data-nav="share" type="button"><span class="ic">🔒</span><span>Private</span></button>
+  </nav>
+
+  <div class="app-shell">
+    <!-- Top Greeting & Quick Controls -->
+    <header class="dash-header">
+      <div class="greeting">
+        <h1 id="greetingTitle">Hello, Explorer 👋</h1>
+        <p id="greetingSub">Ready for your next adventure?</p>
       </div>
-    </div>
-
-    <div class="topbar-right">
-      <div class="segmented" role="tablist" aria-label="View mode">
-        <button id="tabEdit" class="active" type="button">Edit</button>
-        <button id="tabPreview" type="button">Client view</button>
+      <div class="header-actions">
+        <select id="tripSelect" class="trip-select-pill" aria-label="Switch trip"></select>
+        <button id="btnSyncSave" class="btn btn-teal btn-sm hidden" type="button">Save</button>
+        <span id="saveStatus" class="save-badge">Saved</span>
       </div>
-      <button id="btnToggleMap" class="btn btn-sm mobile-map-btn" type="button">Map</button>
-      <button id="btnSyncSave" class="btn btn-primary btn-sm hidden" type="button">Save</button>
-      <span id="saveStatus" class="status-pill">Saved</span>
+    </header>
 
-      <details id="moreMenu" class="menu-wrap">
-        <summary aria-label="More actions">More</summary>
-        <div class="menu-panel">
-          <button id="btnDupTrip" type="button">Duplicate current trip</button>
-          <button id="btnExportHtml" type="button">Export read-only HTML</button>
-          <button id="btnPrint" type="button">Print / Save PDF</button>
-          <div class="menu-sep"></div>
-          <button id="btnSaveJson" type="button">Backup all trips (JSON)</button>
-          <button id="btnLoadJson" type="button">Import trip JSON</button>
-          <div class="menu-sep"></div>
-          <button id="btnDelTrip" class="danger" type="button">Delete current trip</button>
-          <button id="btnSignOut" class="danger hidden" type="button">Sign out</button>
+    <!-- VIEW A: HOME VISUAL DASHBOARD -->
+    <section id="viewHome">
+      <div class="dash-grid">
+        <div class="dash-col">
+          <div id="heroSlot"></div>
+          <div id="scenicSlot"></div>
         </div>
-      </details>
-      <input id="fileInput" type="file" accept=".json,application/json" class="hidden">
-    </div>
-  </header>
-
-  <div id="workspace" class="workspace">
-    <main class="dossier-pane">
-      <div id="shareCard" class="share-strip hidden">
-        <div class="share-strip-top">
-          <span class="share-strip-title">Share read-only link (no login needed)</span>
-          <span id="shareState" class="status-pill" style="display:inline"></span>
-        </div>
-        <div class="share-row">
-          <input id="shareSlugInput" type="text" placeholder="guangzhou-jan-2027" aria-label="Share link name">
-          <button id="btnPublish" class="btn btn-accent btn-sm" type="button">Publish</button>
-          <button id="btnCopyLink" class="btn btn-sm" type="button">Copy link</button>
-          <button id="btnUnpublish" class="btn btn-sm btn-danger" type="button">Unpublish</button>
-        </div>
-        <div id="shareUrlPreview" class="share-url-preview"></div>
-      </div>
-
-      <div id="editorView"></div>
-      <div id="previewView" class="hidden"></div>
-    </main>
-
-    <!-- Owner-Only Full-Height Atlas Pane -->
-    <aside id="mapSidebar" class="atlas-pane mobile-hidden" aria-label="World and trip route map">
-      <div class="atlas-bar">
-        <div class="atlas-bar-top">
-          <span class="atlas-heading">World &amp; route map</span>
-          <div style="display:flex;gap:6px">
-            <button id="btnLocatePins" class="btn btn-sm" type="button">Locate pins</button>
-            <button id="btnCloseMobileMap" class="btn btn-sm mobile-map-btn" type="button">Done</button>
+        <div class="dash-col">
+          <div id="weatherSlot"></div>
+          <div class="map-widget-card">
+            <div class="widget-head">
+              <h3>Trip Map</h3>
+              <button id="btnWidgetExpandMap" class="widget-link" type="button">View all ›</button>
+            </div>
+            <div class="mini-map-box">
+              <div id="miniMap"></div>
+              <button id="btnMiniExploreMap" class="mini-map-cta" type="button">✈ Explore Map</button>
+            </div>
           </div>
+          <div id="upcomingSlot"></div>
         </div>
-        <div id="mapDayPills" class="atlas-pills"></div>
+      </div>
+      <div id="highlightsSlot" class="highlights-section"></div>
+    </section>
+
+    <!-- VIEW B: VISUAL ITINERARY & EDITOR -->
+    <section id="viewItinerary" class="hidden">
+      <div class="view-toolbar">
+        <div class="segmented" role="tablist">
+          <button id="btnItinVisual" class="active" type="button">Visual guide</button>
+          <button id="btnItinEdit" type="button">Edit schedule</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="btnItinTextSize" class="btn btn-sm" type="button">A / A+ Text</button>
+          <button id="btnItinPrint" class="btn btn-sm" type="button">Print / PDF</button>
+        </div>
+      </div>
+      <div id="itinVisualWrap"></div>
+      <div id="editorView" class="hidden"></div>
+    </section>
+
+    <!-- VIEW C: FULL WORLD & ROUTE MAP -->
+    <section id="viewMap" class="hidden">
+      <div class="atlas-shell">
+        <div class="atlas-main">
+          <div class="atlas-top">
+            <div id="mapDayPills" class="atlas-pills"></div>
+            <button id="btnLocatePins" class="btn btn-soft btn-sm" type="button">Locate pins</button>
+          </div>
+          <div id="routeMap"></div>
+        </div>
+        <div class="atlas-side">
+          <div class="atlas-side-head">
+            <span id="mapStatus" class="atlas-status"></span>
+            <a id="btnOpenGmapsRoute" class="btn btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer">Google Maps route</a>
+          </div>
+          <div id="mapStopList" class="atlas-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW D: ALL TRIPS VISUAL GALLERY -->
+    <section id="viewTrips" class="hidden">
+      <div class="view-toolbar">
+        <h2 style="margin:0;font:700 1.45rem/1.2 'Fraunces',Georgia,serif">My Trips</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="btnNewTrip" class="btn btn-teal btn-sm" type="button">+ New trip</button>
+          <button id="btnLoadJson" class="btn btn-sm" type="button">Import JSON</button>
+          <button id="btnSaveJson" class="btn btn-sm" type="button">Backup all JSON</button>
+        </div>
+      </div>
+      <div id="tripsGrid" class="trips-grid"></div>
+    </section>
+
+    <!-- VIEW E: PRIVATE NOTES & CLIENT SHARING (OWNER ONLY) -->
+    <section id="viewShare" class="hidden">
+      <div id="shareCloudCard" class="ed-panel">
+        <h2>Share Read-Only Link (No Login for Clients)</h2>
+        <p style="margin:0 0 14px;color:var(--slate);font-size:14px">Friends and clients see the visual photo itinerary, live weather, and Google Maps links — never your private notes or other trips.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="shareSlugInput" type="text" style="flex:1;min-width:190px" placeholder="guangzhou-jan-2027" aria-label="Share link name">
+          <button id="btnPublish" class="btn btn-teal" type="button">Publish link</button>
+          <button id="btnCopyLink" class="btn btn-soft" type="button">Copy WhatsApp link</button>
+          <button id="btnUnpublish" class="btn btn-danger" type="button">Unpublish</button>
+        </div>
+        <div id="shareState" style="margin-top:8px;font-size:12.5px;font-weight:700;color:var(--teal)"></div>
+        <div id="shareUrlPreview" style="margin-top:6px;font-size:13px;word-break:break-all"></div>
       </div>
 
-      <div class="atlas-map-wrap">
-        <div id="routeMap"></div>
+      <div class="ed-panel">
+        <h2>Private Owner Notes</h2>
+        <p style="margin:0 0 10px;color:var(--slate);font-size:13.5px">Booking references, PNRs, hotel confirmations, driver contacts, and prices. Strictly hidden from clients and PDFs.</p>
+        <div class="private-strip">
+          <span class="private-label">🔒 Private notes for <span id="privateTripName"></span></span>
+          <textarea id="privateNotesBox" rows="8" placeholder="Booking numbers, PNRs, driver phone, rooming list, budget..."></textarea>
+        </div>
       </div>
 
-      <div class="atlas-drawer">
-        <div class="atlas-drawer-head">
-          <span id="mapStatus" class="atlas-status"></span>
-          <a id="btnOpenGmapsRoute" class="btn btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer">Google Maps route</a>
+      <div class="ed-panel">
+        <h2>Export &amp; Account</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button id="btnExportHtml" class="btn" type="button">Export offline HTML</button>
+          <button id="btnPrint" class="btn" type="button">Print / Save PDF</button>
+          <button id="btnSignOut" class="btn btn-danger hidden" type="button">Sign out</button>
         </div>
-        <div id="mapStopList" class="atlas-list"></div>
       </div>
-    </aside>
+    </section>
+
+    <input id="fileInput" type="file" accept=".json,application/json" class="hidden">
   </div>
 </div>
 
@@ -904,48 +1140,43 @@
 
   var sb = null;
   var currentUser = null;
-  var mode = 'edit';
+  var currentTab = 'home'; // 'home' | 'itinerary' | 'map' | 'trips' | 'share'
+  var itinSubMode = 'visual'; // 'visual' | 'edit'
   var store = App.createDefaultStore();
   var trip = App.getActiveTrip(store);
   var cloudSaveTimer = null;
 
-  var clientScreen = document.getElementById('clientScreen');
-  var clientBody = document.getElementById('clientBody');
-  var setupScreen = document.getElementById('setupScreen');
-  var authScreen = document.getElementById('authScreen');
-  var ownerApp = document.getElementById('ownerApp');
-  var workspace = document.getElementById('workspace');
-  var tripPicker = document.getElementById('tripPicker');
-  var tripSelect = document.getElementById('tripSelect');
-  var shareCard = document.getElementById('shareCard');
-  var shareSlugInput = document.getElementById('shareSlugInput');
-  var shareUrlPreview = document.getElementById('shareUrlPreview');
-  var shareState = document.getElementById('shareState');
-  var mapSidebar = document.getElementById('mapSidebar');
-  var mapDayPills = document.getElementById('mapDayPills');
-  var mapStopList = document.getElementById('mapStopList');
-  var mapStatus = document.getElementById('mapStatus');
-  var btnOpenGmapsRoute = document.getElementById('btnOpenGmapsRoute');
-  var editorView = document.getElementById('editorView');
-  var previewView = document.getElementById('previewView');
-  var printView = document.getElementById('printView');
-  var tabEdit = document.getElementById('tabEdit');
-  var tabPreview = document.getElementById('tabPreview');
-  var saveStatus = document.getElementById('saveStatus');
-  var fileInput = document.getElementById('fileInput');
-  var btnSyncSave = document.getElementById('btnSyncSave');
-  var btnSignOut = document.getElementById('btnSignOut');
-  var moreMenu = document.getElementById('moreMenu');
-
-  var DAY_COLORS = ['#1d4ed8', '#0f766e', '#7c3aed', '#b45309', '#be123c', '#0369a1', '#4338ca'];
+  var DAY_COLORS = ['#1f6b6b', '#2563eb', '#7c3aed', '#c2410c', '#be123c', '#0369a1', '#4338ca'];
+  var miniMap = null;
+  var miniLayer = null;
   var routeMap = null;
   var routeLayerGroup = null;
   var mapFilterDay = 'world';
   var markerLookup = {};
   var osrmCache = {};
+  var weatherCache = {};
   var routeRenderSeq = 0;
 
-  function closeMenu() { moreMenu.removeAttribute('open'); }
+  var clientScreen = document.getElementById('clientScreen');
+  var clientBody = document.getElementById('clientBody');
+  var clientWeather = document.getElementById('clientWeather');
+  var setupScreen = document.getElementById('setupScreen');
+  var authScreen = document.getElementById('authScreen');
+  var ownerApp = document.getElementById('ownerApp');
+  var tripSelect = document.getElementById('tripSelect');
+  var saveStatus = document.getElementById('saveStatus');
+  var btnSyncSave = document.getElementById('btnSyncSave');
+  var btnSignOut = document.getElementById('btnSignOut');
+  var fileInput = document.getElementById('fileInput');
+  var printView = document.getElementById('printView');
+
+  var views = {
+    home: document.getElementById('viewHome'),
+    itinerary: document.getElementById('viewItinerary'),
+    map: document.getElementById('viewMap'),
+    trips: document.getElementById('viewTrips'),
+    share: document.getElementById('viewShare')
+  };
 
   function getSbConfig() {
     var baked = window.TRAVEL_SUPABASE || {};
@@ -976,42 +1207,122 @@
 
   function showError(id, msg) {
     var el = document.getElementById(id);
-    if (!msg) {
-      el.classList.add('hidden');
-      el.textContent = '';
-    } else {
-      el.textContent = msg;
-      el.classList.remove('hidden');
+    if (!msg) { el.classList.add('hidden'); el.textContent = ''; }
+    else { el.textContent = msg; el.classList.remove('hidden'); }
+  }
+
+  // ---------- LIVE WEATHER (FREE OPEN-METEO, ZERO API KEY) ----------
+  function renderWeatherHtml(placeName, data) {
+    if (!data) {
+      return (
+        '<div class="weather-card">' +
+          '<div class="weather-top">' +
+            '<div class="weather-main"><span class="weather-ic">🌤️</span><div><div class="weather-temp">--°</div><div class="weather-desc">Loading weather…</div></div></div>' +
+            '<div class="weather-place"><strong>' + App.esc(placeName) + '</strong><span>Live forecast</span></div>' +
+          '</div>' +
+        '</div>'
+      );
     }
+    var cur = App.weatherInfo(data.currentCode);
+    var slotsHtml = data.slots.map(function (s) {
+      var info = App.weatherInfo(s.code);
+      return '<div class="w-slot"><span class="w-t">' + App.esc(s.label) + '</span><span class="w-i">' + info.icon + '</span><span class="w-deg">' + Math.round(s.temp) + '°</span></div>';
+    }).join('');
+    return (
+      '<div class="weather-card">' +
+        '<div class="weather-top">' +
+          '<div class="weather-main"><span class="weather-ic">' + cur.icon + '</span><div><div class="weather-temp">' + Math.round(data.currentTemp) + '°</div><div class="weather-desc">' + App.esc(cur.label) + '</div></div></div>' +
+          '<div class="weather-place"><strong>' + App.esc(placeName) + '</strong><span>' + App.esc(data.dateLabel) + '</span></div>' +
+        '</div>' +
+        '<div class="weather-hours">' + slotsHtml + '</div>' +
+      '</div>'
+    );
+  }
+
+  async function loadLiveWeather(targetEl, lat, lng, placeName) {
+    if (!targetEl) return;
+    var key = lat.toFixed(2) + ',' + lng.toFixed(2);
+    if (weatherCache[key]) {
+      targetEl.innerHTML = renderWeatherHtml(placeName, weatherCache[key]);
+      return;
+    }
+    targetEl.innerHTML = renderWeatherHtml(placeName, null);
+    try {
+      var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(4) +
+        '&longitude=' + lng.toFixed(4) +
+        '&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&timezone=auto&forecast_days=2';
+      var res = await fetch(url);
+      if (!res.ok) return;
+      var json = await res.json();
+      if (!json || !json.current || !json.hourly) return;
+
+      var nowIso = json.current.time || '';
+      var times = json.hourly.time || [];
+      var idx = 0;
+      for (var i = 0; i < times.length; i++) {
+        if (times[i] >= nowIso.slice(0, 13)) { idx = i; break; }
+      }
+      var slots = [];
+      for (var s = 0; s < 5; s++) {
+        var hIdx = Math.min(times.length - 1, idx + s * 3);
+        var hr = times[hIdx] ? Number(times[hIdx].slice(11, 13)) : 12;
+        var lbl = s === 0 ? 'Now' : ((hr % 12 || 12) + (hr >= 12 ? 'PM' : 'AM'));
+        slots.push({ label: lbl, temp: json.hourly.temperature_2m[hIdx], code: json.hourly.weather_code[hIdx] });
+      }
+      var todayStr = new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+      var parsed = {
+        currentTemp: json.current.temperature_2m,
+        currentCode: json.current.weather_code,
+        dateLabel: todayStr,
+        slots: slots
+      };
+      weatherCache[key] = parsed;
+      targetEl.innerHTML = renderWeatherHtml(placeName, parsed);
+    } catch (e) {
+      targetEl.innerHTML = '';
+    }
+  }
+
+  function guessDestinationWeatherCoords(t) {
+    var summary = App.getTripMapSummary(t);
+    if (summary.center) return { lat: summary.center[0], lng: summary.center[1] };
+    var low = String(t.title || '').toLowerCase();
+    if (/guangzhou|shunde|foshan|canton/.test(low)) return { lat: 23.1291, lng: 113.2644 };
+    if (/tokyo/.test(low)) return { lat: 35.6762, lng: 139.6503 };
+    if (/bali/.test(low)) return { lat: -8.4095, lng: 115.1889 };
+    if (/bangkok/.test(low)) return { lat: 13.7563, lng: 100.5018 };
+    return { lat: 23.1291, lng: 113.2644 };
   }
 
   // ---------- 1. CLIENT READ-ONLY VIEW (?trip=slug) ----------
   async function bootClientView(slug) {
     showOnly(clientScreen);
-    document.getElementById('btnClientTextSize').onclick = function () {
-      document.body.classList.toggle('large-text');
-    };
+    document.getElementById('btnClientTextSize').onclick = function () { document.body.classList.toggle('large-text'); };
     document.getElementById('btnClientPrint').onclick = function () { window.print(); };
 
-    clientBody.innerHTML = '<p style="color:var(--slate)">Loading itinerary…</p>';
+    clientBody.innerHTML = '<div class="ro-panel"><p>Loading itinerary…</p></div>';
     if (!initSupabase()) {
-      clientBody.innerHTML = '<p>This travel app is not connected to cloud storage yet. Ask the organizer to finish setup.</p>';
+      clientBody.innerHTML = '<div class="ro-panel"><h2>Setup Needed</h2><p>Cloud connection is not configured yet.</p></div>';
       return;
     }
 
     var res = await sb.rpc('get_shared_trip', { p_slug: slug });
     if (res.error || !res.data) {
-      clientBody.innerHTML = '<h2>Itinerary not found</h2><p style="color:var(--slate)">This link is not published or has been removed. Check with your trip organizer for the latest link.</p>';
+      clientBody.innerHTML = '<div class="ro-panel"><h2>Trip not found</h2><p>This itinerary link is not published or has been removed.</p></div>';
       return;
     }
 
     var html = App.renderReadOnlyBody(res.data);
-    document.title = (res.data.title || 'Itinerary');
+    document.title = res.data.title || 'Travel Itinerary';
     clientBody.innerHTML = html;
     printView.innerHTML = html;
+
+    var wCoords = guessDestinationWeatherCoords(res.data);
+    var shortPlace = (res.data.title || 'Destination').split(' ')[0];
+    loadLiveWeather(clientWeather, wCoords.lat, wCoords.lng, shortPlace);
   }
 
-  // ---------- 2. OWNER CLOUD SYNC ----------
+  // ---------- 2. CLOUD SYNC & STORAGE ----------
   function loadLocalStore() {
     try {
       var raw = localStorage.getItem(App.STORAGE_KEY);
@@ -1026,16 +1337,8 @@
   async function loadCloudStore() {
     if (!sb || !currentUser) return loadLocalStore();
     saveStatus.textContent = 'Syncing…';
-    var res = await sb
-      .from('travel_private')
-      .select('data')
-      .eq('owner_id', currentUser.id)
-      .maybeSingle();
-
-    if (res.error) {
-      saveStatus.textContent = 'Sync error';
-      return loadLocalStore();
-    }
+    var res = await sb.from('travel_private').select('data').eq('owner_id', currentUser.id).maybeSingle();
+    if (res.error) { saveStatus.textContent = 'Sync error'; return loadLocalStore(); }
     if (res.data && res.data.data) {
       var check = App.validateStore(res.data.data);
       if (check.ok && check.kind === 'store') {
@@ -1055,10 +1358,7 @@
       { owner_id: currentUser.id, data: store, updated_at: new Date().toISOString() },
       { onConflict: 'owner_id' }
     );
-    if (res.error) {
-      saveStatus.textContent = 'Save failed';
-      return false;
-    }
+    if (res.error) { saveStatus.textContent = 'Save failed'; return false; }
     saveStatus.textContent = 'Saved';
     return true;
   }
@@ -1069,75 +1369,12 @@
     cloudSaveTimer = setTimeout(saveToCloud, 1200);
   }
 
-  async function publishActiveTrip() {
-    if (!sb || !currentUser) return;
-    var slug = App.slugify(shareSlugInput.value || trip.shareSlug || trip.title);
-    if (!slug) {
-      alert('Enter a link name first (for example: guangzhou-jan-2027).');
-      return;
-    }
-    trip.shareSlug = slug;
-    shareSlugInput.value = slug;
-    updateSharePreview();
-
-    shareState.textContent = 'Publishing…';
-    var saved = await saveToCloud();
-    if (!saved) {
-      shareState.textContent = 'Save failed';
-      return;
-    }
-
-    var res = await sb.from('travel_shared').upsert(
-      { slug: slug, owner_id: currentUser.id, data: App.sanitizeForClient(trip), updated_at: new Date().toISOString() },
-      { onConflict: 'slug' }
-    );
-    if (res.error) {
-      shareState.textContent = 'Publish failed';
-      return;
-    }
-    shareState.textContent = 'Published';
-  }
-
-  async function unpublishActiveTrip() {
-    if (!sb || !currentUser) return;
-    var slug = App.slugify(shareSlugInput.value || trip.shareSlug);
-    if (!slug) return;
-    if (!confirm('Remove public link "' + slug + '"?')) return;
-    shareState.textContent = 'Removing…';
-    var res = await sb.from('travel_shared').delete().eq('slug', slug).eq('owner_id', currentUser.id);
-    if (res.error) {
-      shareState.textContent = 'Remove failed';
-      return;
-    }
-    shareState.textContent = 'Unpublished';
-  }
-
-  function updateSharePreview() {
-    var slug = App.slugify(shareSlugInput.value || trip.shareSlug || trip.title);
-    var url = App.buildShareUrl(window.location.href, slug);
-    shareUrlPreview.innerHTML = url
-      ? '<a href="' + App.esc(url) + '" target="_blank" rel="noopener noreferrer">' + App.esc(url) + '</a>'
-      : 'Choose a short link name like guangzhou-jan-2027';
-  }
-
-  // ---------- 3. OWNER DOSSIER & MODE SWITCH ----------
-  function renderTripBar() {
-    tripSelect.innerHTML = store.trips.map(function (t) {
-      var label = t.title || 'Untitled trip';
-      return '<option value="' + App.esc(t.id) + '"' + (t.id === store.activeId ? ' selected' : '') + '>' + App.esc(label) + '</option>';
-    }).join('');
-    shareSlugInput.value = trip.shareSlug || App.slugify(trip.title);
-    updateSharePreview();
-  }
-
-  function persist(updateTripList) {
+  function persist(refreshSelect) {
     try {
       localStorage.setItem(App.STORAGE_KEY, JSON.stringify(store));
       if (!currentUser) saveStatus.textContent = 'Saved locally';
-    } catch (e) {
-      saveStatus.textContent = 'Local save failed';
-    }
-    if (updateTripList) renderTripBar();
+    } catch (e) { saveStatus.textContent = 'Save failed'; }
+    if (refreshSelect) renderTripSelect();
     printView.innerHTML = App.renderReadOnlyBody(trip);
     scheduleCloudSave();
   }
@@ -1154,37 +1391,285 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
-  function setMode(next) {
-    mode = next;
-    tabEdit.classList.toggle('active', mode === 'edit');
-    tabPreview.classList.toggle('active', mode === 'preview');
-    tripPicker.classList.toggle('hidden', mode !== 'edit');
-    shareCard.classList.toggle('hidden', mode !== 'edit' || !currentUser);
-    mapSidebar.classList.toggle('hidden', mode !== 'edit');
-    workspace.classList.toggle('preview-only', mode !== 'edit');
-    editorView.classList.toggle('hidden', mode !== 'edit');
-    previewView.classList.toggle('hidden', mode !== 'preview');
-    if (mode === 'preview') {
-      renderPreview();
+  // ---------- 3. NAVIGATION & RENDERERS ----------
+  function renderTripSelect() {
+    tripSelect.innerHTML = store.trips.map(function (t) {
+      return '<option value="' + App.esc(t.id) + '"' + (t.id === store.activeId ? ' selected' : '') + '>' + App.esc(t.title || 'Untitled trip') + '</option>';
+    }).join('');
+  }
+
+  function setTab(tab) {
+    currentTab = tab;
+    Object.keys(views).forEach(function (k) {
+      views[k].classList.toggle('hidden', k !== tab);
+    });
+    document.querySelectorAll('[data-nav]').forEach(function (btn) {
+      btn.classList.toggle('active', btn.dataset.nav === tab);
+    });
+    if (tab === 'home') renderHomeDashboard();
+    else if (tab === 'itinerary') renderItineraryTab();
+    else if (tab === 'map') renderFullAtlasMap();
+    else if (tab === 'trips') renderTripsGallery();
+    else if (tab === 'share') renderShareTab();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function renderHomeDashboard() {
+    var cover = App.getTripCover(trip);
+    var totalStops = 0;
+    trip.days.forEach(function (d) { totalStops += d.items.length; });
+    var shortCity = (trip.title || 'Destination').split(' ')[0];
+
+    // 1. Featured Destination Hero Card
+    document.getElementById('heroSlot').innerHTML =
+      '<div class="hero-card">' +
+        '<div class="hero-left">' +
+          '<span class="hero-kicker">ACTIVE TRIP</span>' +
+          '<h2 class="hero-title">' + App.esc(trip.title || 'Untitled Trip') + '</h2>' +
+          '<p class="hero-sub">' + App.esc(trip.dates || 'Set your travel dates') + '</p>' +
+          '<div class="hero-metrics">' +
+            '<div class="hero-metric"><span class="hero-metric-ic">✈</span><div><strong>' + trip.days.length + ' Days</strong><span>Trip plan</span></div></div>' +
+            '<div class="hero-metric"><span class="hero-metric-ic">👥</span><div><strong>' + App.esc(trip.group || 'Group') + '</strong><span>Travelers</span></div></div>' +
+            '<div class="hero-metric"><span class="hero-metric-ic">📍</span><div><strong>' + totalStops + ' Stops</strong><span>Mapped</span></div></div>' +
+          '</div>' +
+          '<div class="hero-cta-row">' +
+            '<button class="btn btn-teal" type="button" id="btnHeroOpenItin">Explore Itinerary</button>' +
+            '<button class="btn btn-soft" type="button" id="btnHeroEditItin">Edit Trip</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="hero-right">' +
+          '<img src="' + App.esc(cover) + '" alt="' + App.esc(trip.title) + '">' +
+          '<span class="hero-loc-chip">📍 ' + App.esc(shortCity) + '</span>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('btnHeroOpenItin').onclick = function () { itinSubMode = 'visual'; setTab('itinerary'); };
+    document.getElementById('btnHeroEditItin').onclick = function () { itinSubMode = 'edit'; setTab('itinerary'); };
+
+    // 2. Scenic Day-Jump Immersion Banner
+    var dayChips = trip.days.map(function (d, idx) {
+      return '<button type="button" class="scenic-day-chip" data-jump-day="' + idx + '">Day ' + (idx + 1) + '</button>';
+    }).join('');
+    var secondPhoto = (trip.days[1] && trip.days[1].items[1]) ? App.inferStopPhoto(trip.days[1].items[1]) : App.PHOTO_PRESETS.garden;
+    document.getElementById('scenicSlot').innerHTML =
+      '<div class="scenic-banner">' +
+        '<img src="' + App.esc(secondPhoto) + '" alt="Scenic highlight">' +
+        '<div class="scenic-content">' +
+          '<h2>Day-by-Day Visual Route</h2>' +
+          '<p>' + App.esc(trip.logistics || 'Tap any day below to inspect its stops, photos, and driving times.') + '</p>' +
+          '<div class="scenic-days">' + dayChips + '</div>' +
+        '</div>' +
+      '</div>';
+
+    document.querySelectorAll('[data-jump-day]').forEach(function (b) {
+      b.onclick = function () {
+        mapFilterDay = Number(b.dataset.jumpDay);
+        setTab('map');
+      };
+    });
+
+    // 3. Live Weather Widget (Free Open-Meteo)
+    var wCoords = guessDestinationWeatherCoords(trip);
+    loadLiveWeather(document.getElementById('weatherSlot'), wCoords.lat, wCoords.lng, shortCity);
+
+    // 4. Mini Interactive Map Widget
+    renderMiniMap();
+
+    // 5. Upcoming / Quick Share Card
+    var upcomingPhoto = (trip.days[0] && trip.days[0].items[3]) ? App.inferStopPhoto(trip.days[0].items[3]) : App.PHOTO_PRESETS.heritage;
+    document.getElementById('upcomingSlot').innerHTML =
+      '<div class="upcoming-card">' +
+        '<div class="widget-head"><h3>Client Share &amp; Notes</h3><button class="widget-link" type="button" id="btnOpenShareFromHome">Manage ›</button></div>' +
+        '<div class="upcoming-row">' +
+          '<img class="upcoming-thumb" src="' + App.esc(upcomingPhoto) + '" alt="Trip preview">' +
+          '<div class="upcoming-info">' +
+            '<strong>' + App.esc(trip.title || 'Trip') + '</strong>' +
+            '<div class="upcoming-meta">' +
+              '<span>📅 ' + App.esc(trip.dates || 'Dates TBD') + '</span>' +
+              '<span>🔒 Private notes &amp; no-login client link</span>' +
+            '</div>' +
+          '</div>' +
+          '<button class="btn btn-soft btn-sm" type="button" id="btnHomeQuickCopy">Copy Link</button>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('btnOpenShareFromHome').onclick = function () { setTab('share'); };
+    document.getElementById('btnHomeQuickCopy').onclick = function () {
+      var url = App.buildShareUrl(window.location.href, trip.shareSlug || trip.title);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          document.getElementById('btnHomeQuickCopy').textContent = 'Copied!';
+          setTimeout(function () {
+            var b = document.getElementById('btnHomeQuickCopy');
+            if (b) b.textContent = 'Copy Link';
+          }, 1800);
+        });
+      } else {
+        prompt('Copy client link:', url);
+      }
+    };
+
+    // 6. Bottom Full-Width Photo Highlights ("Popular Experiences" style)
+    var highlights = App.getHighlightStops(trip, 4);
+    var hlCards = highlights.map(function (h) {
+      var mapBtn = h.item.mapUrl
+        ? '<a class="hl-map-link" href="' + App.esc(h.item.mapUrl) + '" target="_blank" rel="noopener noreferrer">📍 Map</a>'
+        : '';
+      return (
+        '<article class="hl-card">' +
+          '<div class="hl-img"><img src="' + App.esc(h.photo) + '" alt="' + App.esc(h.item.title) + '" loading="lazy">' +
+            '<span class="hl-day-tag">Day ' + h.dayNum + '</span>' +
+          '</div>' +
+          '<div class="hl-body">' +
+            '<div class="hl-title">' + App.esc(h.item.title) + '</div>' +
+            '<div class="hl-foot"><span>' + App.esc(h.item.time || h.item.tag) + '</span>' + mapBtn + '</div>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
+
+    document.getElementById('highlightsSlot').innerHTML =
+      '<div class="sec-bar"><h2>Trip Highlights</h2><button class="widget-link" type="button" id="btnViewAllStops">Full itinerary ›</button></div>' +
+      '<div class="hl-grid">' + hlCards + '</div>';
+
+    document.getElementById('btnViewAllStops').onclick = function () { itinSubMode = 'visual'; setTab('itinerary'); };
+  }
+
+  function renderMiniMap() {
+    if (!window.L) return;
+    if (!miniMap) {
+      miniMap = window.L.map('miniMap', { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false }).setView([23.124, 113.262], 10);
+      window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(miniMap);
+      miniLayer = window.L.layerGroup().addTo(miniMap);
+    }
+    miniLayer.clearLayers();
+    var summary = App.getTripMapSummary(trip);
+    var coords = summary.coords;
+    if (coords.length) {
+      coords.forEach(function (c, i) {
+        if (i > 0 && coords[i - 1][0] === c[0] && coords[i - 1][1] === c[1]) return;
+        window.L.circleMarker(c, { radius: 6, fillColor: '#1f6b6b', color: '#fff', weight: 2, fillOpacity: 1 }).addTo(miniLayer);
+      });
+      if (coords.length >= 2) {
+        window.L.polyline(coords, { color: '#1f6b6b', weight: 3, dashArray: '6, 6', opacity: 0.85 }).addTo(miniLayer);
+        miniMap.fitBounds(coords, { padding: [22, 22], maxZoom: 13 });
+      } else {
+        miniMap.setView(coords[0], 11);
+      }
+    } else {
+      var w = guessDestinationWeatherCoords(trip);
+      miniMap.setView([w.lat, w.lng], 9);
+    }
+    setTimeout(function () { if (miniMap) miniMap.invalidateSize(); }, 100);
+  }
+
+  // ---------- 4. ITINERARY TAB (VISUAL GUIDE + INLINE EDITOR) ----------
+  function renderItineraryTab() {
+    var visualWrap = document.getElementById('itinVisualWrap');
+    var editorWrap = document.getElementById('editorView');
+    document.getElementById('btnItinVisual').classList.toggle('active', itinSubMode === 'visual');
+    document.getElementById('btnItinEdit').classList.toggle('active', itinSubMode === 'edit');
+    visualWrap.classList.toggle('hidden', itinSubMode !== 'visual');
+    editorWrap.classList.toggle('hidden', itinSubMode !== 'edit');
+
+    if (itinSubMode === 'visual') {
+      visualWrap.innerHTML = App.renderReadOnlyBody(trip);
     } else {
       renderEditor();
-      renderRouteMap();
     }
   }
 
-  function renderPreview() {
-    previewView.innerHTML =
-      '<div class="preview-notice">' +
-      '<span>Client preview — private notes, editing controls, and your map are hidden.</span>' +
-      '<button type="button" class="btn btn-sm" id="btnTextSize">A / A+ Text size</button>' +
-      '</div>' +
-      App.renderReadOnlyBody(trip);
-    document.getElementById('btnTextSize').onclick = function () {
-      document.body.classList.toggle('large-text');
-    };
+  function renderEditor() {
+    var editorView = document.getElementById('editorView');
+    var html = [];
+
+    html.push('<section class="ed-panel"><h2>Trip Details</h2>');
+    html.push('<div class="field-grid">');
+    html.push('<div class="field"><label>Trip title</label><input type="text" data-field="title" value="' + App.esc(trip.title) + '"></div>');
+    html.push('<div class="field"><label>Cover photo URL (or ./photos/guangzhou-hero.jpg)</label><input type="text" data-field="coverImage" value="' + App.esc(trip.coverImage || '') + '" placeholder="./photos/guangzhou-hero.jpg"></div>');
+    html.push('</div>');
+    html.push('<div class="field-grid">');
+    html.push('<div class="field"><label>Dates</label><input type="text" data-field="dates" value="' + App.esc(trip.dates) + '"></div>');
+    html.push('<div class="field"><label>Travelers</label><input type="text" data-field="group" value="' + App.esc(trip.group) + '"></div>');
+    html.push('</div>');
+    html.push('<div class="field"><label>Flights, hotels &amp; transport (visible to clients)</label><textarea data-field="logistics" rows="2">' + App.esc(trip.logistics) + '</textarea></div>');
+    html.push('</section>');
+
+    html.push('<section class="ed-panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">Before You Go</h2><button type="button" class="btn btn-soft btn-sm" data-add-reminder="1">+ Add reminder</button></div>');
+    trip.reminders.forEach(function (r, idx) {
+      html.push(
+        '<div style="display:flex;gap:8px;margin-bottom:8px">' +
+          '<input type="text" data-reminder="' + idx + '" value="' + App.esc(r) + '">' +
+          '<button type="button" class="btn btn-sm btn-danger" data-del-reminder="' + idx + '">Remove</button>' +
+        '</div>'
+      );
+    });
+    html.push('</section>');
+
+    trip.days.forEach(function (day, dIdx) {
+      var color = DAY_COLORS[dIdx % DAY_COLORS.length];
+      html.push('<section class="ed-panel">');
+      html.push(
+        '<div class="day-edit-head">' +
+          '<span class="day-circle" style="background:' + color + '">' + (dIdx + 1) + '</span>' +
+          '<input type="text" data-day="' + dIdx + '" data-key="title" value="' + App.esc(day.title) + '" style="font-weight:700">' +
+          '<button type="button" class="btn btn-sm" data-move-day="' + dIdx + '" data-dir="-1">↑</button>' +
+          '<button type="button" class="btn btn-sm" data-move-day="' + dIdx + '" data-dir="1">↓</button>' +
+          '<button type="button" class="btn btn-sm btn-danger" data-del-day="' + dIdx + '">Delete</button>' +
+        '</div>'
+      );
+      html.push('<div class="field"><label>Day summary (visible to clients)</label><input type="text" data-day="' + dIdx + '" data-key="note" value="' + App.esc(day.note) + '"></div>');
+      html.push(
+        '<div class="private-strip" style="margin:0 0 14px">' +
+          '<span class="private-label">🔒 Private day note (owner only)</span>' +
+          '<input type="text" data-day="' + dIdx + '" data-key="privateNote" value="' + App.esc(day.privateNote) + '">' +
+        '</div>'
+      );
+
+      day.items.forEach(function (it, iIdx) {
+        var opts = App.TAGS.map(function (t) {
+          return '<option value="' + t + '"' + (it.tag === t ? ' selected' : '') + '>' + t + '</option>';
+        }).join('');
+        var validMap = App.safeHttpUrl(it.mapUrl);
+        var thumb = App.inferStopPhoto(it);
+        html.push('<div class="stop-edit-card">');
+        html.push('<img class="stop-edit-thumb" src="' + App.esc(thumb) + '" alt="Stop photo">');
+        html.push('<div>');
+        html.push(
+          '<div class="stop-top">' +
+            '<input type="text" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="time" value="' + App.esc(it.time) + '" placeholder="Time">' +
+            '<select data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="tag">' + opts + '</select>' +
+            '<input type="text" class="stop-title" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="title" value="' + App.esc(it.title) + '" placeholder="Place or activity">' +
+            '<div class="stop-controls">' +
+              '<button type="button" class="btn btn-sm" data-move-item="' + dIdx + ':' + iIdx + '" data-dir="-1">↑</button>' +
+              '<button type="button" class="btn btn-sm" data-move-item="' + dIdx + ':' + iIdx + '" data-dir="1">↓</button>' +
+              '<button type="button" class="btn btn-sm btn-danger" data-del-item="' + dIdx + ':' + iIdx + '">×</button>' +
+            '</div>' +
+          '</div>'
+        );
+        html.push('<input type="text" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="note" value="' + App.esc(it.note) + '" placeholder="Details, food tips, accessibility...">');
+        html.push(
+          '<div class="stop-sub-row">' +
+            '<div class="stop-map-row">' +
+              '<input type="text" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="mapUrl" value="' + App.esc(it.mapUrl || '') + '" placeholder="Google Maps link">' +
+              '<button type="button" class="btn btn-sm" data-auto-map="' + dIdx + ':' + iIdx + '">Auto</button>' +
+              (validMap ? '<a class="btn btn-sm" href="' + App.esc(validMap) + '" target="_blank" rel="noopener noreferrer">↗</a>' : '') +
+            '</div>' +
+            '<input type="text" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="imageUrl" value="' + App.esc(it.imageUrl || '') + '" placeholder="Custom photo URL (optional)">' +
+          '</div>'
+        );
+        html.push('</div></div>');
+      });
+
+      html.push('<button type="button" class="btn btn-soft btn-sm" data-add-item="' + dIdx + '">+ Add stop</button>');
+      html.push('</section>');
+    });
+
+    html.push('<button type="button" class="btn btn-teal" data-add-day="1">+ Add day</button>');
+    editorView.innerHTML = html.join('\n');
   }
 
-  // ---------- 4. OWNER-ONLY WORLD & ROUTE ATLAS ----------
+  // ---------- 5. FULL ATLAS MAP TAB (WORLD + FLIGHT PATHS + OSRM ROADS) ----------
   function ensureRouteMap() {
     if (routeMap || !window.L) return routeMap;
     routeMap = window.L.map('routeMap', { zoomControl: true, minZoom: 2, worldCopyJump: true }).setView([20, 108], 3);
@@ -1196,102 +1681,16 @@
     return routeMap;
   }
 
-  function renderWorldTripsMap(map) {
-    var tripBounds = [];
-    var listHtml = [];
-    var mappedTrips = 0;
+  function renderFullAtlasMap() {
+    var mapDayPills = document.getElementById('mapDayPills');
+    var mapStopList = document.getElementById('mapStopList');
+    var mapStatus = document.getElementById('mapStatus');
+    var btnOpenGmapsRoute = document.getElementById('btnOpenGmapsRoute');
 
-    var homeOrigin = (trip && trip.origin && App.validCoord(trip.origin.lat, trip.origin.lng))
-      ? trip.origin
-      : App.DEFAULT_ORIGIN;
-    if (homeOrigin) {
-      var homeLl = [homeOrigin.lat, homeOrigin.lng];
-      tripBounds.push(homeLl);
-      var homeIcon = window.L.divIcon({
-        className: '',
-        html: '<div class="map-pin" style="background:#0f172a">✈</div>',
-        iconSize: [26, 26],
-        iconAnchor: [13, 13],
-        popupAnchor: [0, -13]
-      });
-      window.L.marker(homeLl, { icon: homeIcon })
-        .bindPopup('<strong>Departure</strong><br>' + App.esc(homeOrigin.name))
-        .addTo(routeLayerGroup);
-    }
-
-    store.trips.forEach(function (t, tIdx) {
-      var color = DAY_COLORS[tIdx % DAY_COLORS.length];
-      var isActive = t.id === store.activeId;
-      var summary = App.getTripMapSummary(t);
-      var key = 'trip:' + t.id;
-      var tripOrigin = (t.origin && App.validCoord(t.origin.lat, t.origin.lng)) ? t.origin : homeOrigin;
-      var flightLeg = (summary.center && tripOrigin)
-        ? App.estimateLeg(tripOrigin.lat, tripOrigin.lng, summary.center[0], summary.center[1])
-        : null;
-
-      if (summary.center) {
-        mappedTrips += 1;
-        tripBounds.push(summary.center);
-
-        if (tripOrigin && flightLeg && flightLeg.km > 0) {
-          window.L.polyline([[tripOrigin.lat, tripOrigin.lng], summary.center], {
-            color: color,
-            weight: isActive ? 3 : 2,
-            opacity: isActive ? 0.9 : 0.55,
-            dashArray: '7, 7'
-          }).bindTooltip(App.esc(t.title || 'Trip') + ': ' + flightLeg.label, { sticky: true }).addTo(routeLayerGroup);
-        }
-
-        var pinClass = isActive ? 'map-pin map-pin-active' : 'map-pin';
-        var size = isActive ? 30 : 26;
-        var icon = window.L.divIcon({
-          className: '',
-          html: '<div class="' + pinClass + '" style="background:' + color + '">' + (tIdx + 1) + '</div>',
-          iconSize: [size, size],
-          iconAnchor: [size / 2, size / 2],
-          popupAnchor: [0, -14]
-        });
-        var popupHtml =
-          '<strong>' + App.esc(t.title || 'Untitled trip') + '</strong>' +
-          (t.dates ? '<br><small>' + App.esc(t.dates) + '</small>' : '') +
-          (flightLeg && flightLeg.km > 0 ? '<br><small style="color:#1d4ed8;font-weight:600">' + App.esc(flightLeg.label) + '</small>' : '') +
-          (isActive
-            ? '<br><small style="color:#1d4ed8;font-weight:600">Open in editor</small>'
-            : '<br><button type="button" class="btn btn-sm" style="margin-top:6px" data-open-trip="' + App.esc(t.id) + '">Open trip</button>');
-        var marker = window.L.marker(summary.center, { icon: icon }).bindPopup(popupHtml);
-        marker.addTo(routeLayerGroup);
-        markerLookup[key] = marker;
-      }
-
-      listHtml.push(
-        '<button type="button" class="route-item-btn' + (isActive ? ' is-active' : '') + '" data-world-trip="' + App.esc(t.id) + '">' +
-          '<span class="route-num" style="background:' + (summary.center ? color : '#94a3b8') + '">' + (tIdx + 1) + '</span>' +
-          '<span><strong>' + App.esc(t.title || 'Untitled trip') + '</strong>' +
-          '<div class="route-sub">' +
-            (flightLeg && flightLeg.km > 0
-              ? App.esc(flightLeg.label)
-              : (summary.center ? summary.count + ' pinned stops' : 'No pins yet — tap Locate pins')) +
-          '</div></span>' +
-        '</button>'
-      );
-    });
-
-    if (tripBounds.length === 0) map.setView([20, 108], 2);
-    else if (tripBounds.length === 1) map.setView(tripBounds[0], 4);
-    else map.fitBounds(tripBounds, { padding: [40, 40], maxZoom: 6 });
-    setTimeout(function () { if (routeMap) routeMap.invalidateSize(); }, 90);
-
-    mapStatus.textContent = mappedTrips + ' of ' + store.trips.length + ' trips mapped from ' + (homeOrigin ? homeOrigin.name : 'Origin');
-    mapStopList.innerHTML = listHtml.join('') || '<span class="status-pill">No trips yet.</span>';
-    btnOpenGmapsRoute.classList.add('hidden');
-  }
-
-  function renderRouteMap() {
-    if (mode !== 'edit' || ownerApp.classList.contains('hidden')) return;
     if (typeof mapFilterDay === 'number' && mapFilterDay >= trip.days.length) mapFilterDay = 'all';
 
     var pills = [
-      '<button type="button" class="day-pill' + (mapFilterDay === 'world' ? ' active' : '') + '" data-map-day="world">World</button>',
+      '<button type="button" class="day-pill' + (mapFilterDay === 'world' ? ' active' : '') + '" data-map-day="world">🌍 World</button>',
       '<button type="button" class="day-pill' + (mapFilterDay === 'all' ? ' active' : '') + '" data-map-day="all">All days</button>'
     ];
     trip.days.forEach(function (d, idx) {
@@ -1305,37 +1704,84 @@
     mapDayPills.innerHTML = pills.join('');
 
     var map = ensureRouteMap();
-    if (!map || !routeLayerGroup) {
-      mapStatus.textContent = 'Map unavailable offline';
-      return;
-    }
+    if (!map || !routeLayerGroup) { mapStatus.textContent = 'Map unavailable offline'; return; }
 
     routeLayerGroup.clearLayers();
     markerLookup = {};
 
     if (mapFilterDay === 'world') {
-      renderWorldTripsMap(map);
+      var tripBounds = [];
+      var listHtml = [];
+      var mappedTrips = 0;
+      var homeOrigin = (trip && trip.origin && App.validCoord(trip.origin.lat, trip.origin.lng)) ? trip.origin : App.DEFAULT_ORIGIN;
+
+      if (homeOrigin) {
+        var homeLl = [homeOrigin.lat, homeOrigin.lng];
+        tripBounds.push(homeLl);
+        var homeIcon = window.L.divIcon({ className: '', html: '<div class="map-pin" style="background:#132a2e">✈</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
+        window.L.marker(homeLl, { icon: homeIcon }).bindPopup('<strong>Departure</strong><br>' + App.esc(homeOrigin.name)).addTo(routeLayerGroup);
+      }
+
+      store.trips.forEach(function (t, tIdx) {
+        var color = DAY_COLORS[tIdx % DAY_COLORS.length];
+        var isActive = t.id === store.activeId;
+        var summary = App.getTripMapSummary(t);
+        var key = 'trip:' + t.id;
+        var tripOrigin = (t.origin && App.validCoord(t.origin.lat, t.origin.lng)) ? t.origin : homeOrigin;
+        var flightLeg = (summary.center && tripOrigin) ? App.estimateLeg(tripOrigin.lat, tripOrigin.lng, summary.center[0], summary.center[1]) : null;
+
+        if (summary.center) {
+          mappedTrips += 1;
+          tripBounds.push(summary.center);
+          if (tripOrigin && flightLeg && flightLeg.km > 0) {
+            window.L.polyline([[tripOrigin.lat, tripOrigin.lng], summary.center], {
+              color: color, weight: isActive ? 3 : 2, opacity: isActive ? 0.9 : 0.55, dashArray: '7, 7'
+            }).bindTooltip(App.esc(t.title || 'Trip') + ': ' + flightLeg.label, { sticky: true }).addTo(routeLayerGroup);
+          }
+          var size = isActive ? 30 : 26;
+          var icon = window.L.divIcon({
+            className: '',
+            html: '<div class="' + (isActive ? 'map-pin map-pin-active' : 'map-pin') + '" style="background:' + color + '">' + (tIdx + 1) + '</div>',
+            iconSize: [size, size], iconAnchor: [size / 2, size / 2]
+          });
+          var popupHtml =
+            '<strong>' + App.esc(t.title || 'Trip') + '</strong>' +
+            (flightLeg && flightLeg.km > 0 ? '<br><small style="color:#1f6b6b;font-weight:700">' + App.esc(flightLeg.label) + '</small>' : '') +
+            (isActive ? '<br><small>Active trip</small>' : '<br><button type="button" class="btn btn-sm" style="margin-top:6px" data-open-trip="' + App.esc(t.id) + '">Open trip</button>');
+          var m = window.L.marker(summary.center, { icon: icon }).bindPopup(popupHtml).addTo(routeLayerGroup);
+          markerLookup[key] = m;
+        }
+
+        listHtml.push(
+          '<button type="button" class="route-item-btn' + (isActive ? ' is-active' : '') + '" data-world-trip="' + App.esc(t.id) + '">' +
+            '<span class="route-num" style="background:' + (summary.center ? color : '#94a3b8') + '">' + (tIdx + 1) + '</span>' +
+            '<span><strong>' + App.esc(t.title || 'Trip') + '</strong>' +
+            '<div class="route-sub">' + (flightLeg && flightLeg.km > 0 ? App.esc(flightLeg.label) : (summary.center ? summary.count + ' pins' : 'No pins yet — tap Locate pins')) + '</div></span>' +
+          '</button>'
+        );
+      });
+
+      if (tripBounds.length === 0) map.setView([20, 108], 2);
+      else if (tripBounds.length === 1) map.setView(tripBounds[0], 4);
+      else map.fitBounds(tripBounds, { padding: [40, 40], maxZoom: 6 });
+      setTimeout(function () { if (routeMap) routeMap.invalidateSize(); }, 90);
+      mapStatus.textContent = mappedTrips + ' of ' + store.trips.length + ' trips from ' + (homeOrigin ? homeOrigin.name : 'Origin');
+      mapStopList.innerHTML = listHtml.join('');
+      btnOpenGmapsRoute.classList.add('hidden');
       return;
     }
 
     var allBounds = [];
     var stopListHtml = [];
     var routeItemsForGmaps = [];
-    var mappedCount = 0;
-    var missingCount = 0;
-    var totalTravelMins = 0;
-    var totalTravelKm = 0;
+    var mappedCount = 0, missingCount = 0, totalTravelMins = 0, totalTravelKm = 0;
     var renderSeq = ++routeRenderSeq;
     var osrmJobs = [];
 
     trip.days.forEach(function (day, dIdx) {
       if (mapFilterDay !== 'all' && mapFilterDay !== dIdx) return;
       var color = DAY_COLORS[dIdx % DAY_COLORS.length];
-      var dayCoords = [];
-      var dayLegKeys = [];
-      var seq = 0;
-      var prevCoord = null;
-      var hasFlightJump = false;
+      var dayCoords = [], dayLegKeys = [], seq = 0, prevCoord = null, hasFlightJump = false;
 
       day.items.forEach(function (it, iIdx) {
         if (!it.title && !it.mapUrl) return;
@@ -1343,8 +1789,7 @@
         var hasPin = App.validCoord(it.lat, it.lng);
         var key = dIdx + ':' + iIdx;
         if (hasPin) {
-          seq += 1;
-          mappedCount += 1;
+          seq += 1; mappedCount += 1;
           var ll = [it.lat, it.lng];
           var leg = prevCoord ? App.estimateLeg(prevCoord[0], prevCoord[1], it.lat, it.lng) : null;
           if (leg && leg.mode === 'flight') hasFlightJump = true;
@@ -1352,34 +1797,22 @@
             var legId = 'leg-' + dIdx + '-' + dayLegKeys.length;
             dayLegKeys.push(legId);
             if (leg && leg.mins > 0) {
-              totalTravelMins += leg.mins;
-              totalTravelKm += leg.km;
+              totalTravelMins += leg.mins; totalTravelKm += leg.km;
               stopListHtml.push('<div class="route-leg" id="' + legId + '">' + App.esc(leg.label) + '</div>');
             } else if (leg && leg.mode === 'same') {
               stopListHtml.push('<div class="route-leg same" id="' + legId + '">Same area</div>');
             }
           }
-          prevCoord = ll;
-          dayCoords.push(ll);
-          allBounds.push(ll);
+          prevCoord = ll; dayCoords.push(ll); allBounds.push(ll);
 
-          var icon = window.L.divIcon({
-            className: '',
-            html: '<div class="map-pin" style="background:' + color + '">' + seq + '</div>',
-            iconSize: [26, 26],
-            iconAnchor: [13, 13],
-            popupAnchor: [0, -13]
-          });
+          var icon = window.L.divIcon({ className: '', html: '<div class="map-pin" style="background:' + color + '">' + seq + '</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
           var gLink = App.safeHttpUrl(it.mapUrl);
           var popupHtml =
-            '<strong>Day ' + (dIdx + 1) + ', Stop ' + seq + '</strong><br>' +
-            App.esc(it.title || 'Stop') +
-            (it.time ? '<br><small>' + App.esc(it.time) + '</small>' : '') +
-            (leg && leg.mins > 0 ? '<br><small style="color:#1d4ed8;font-weight:600">' + App.esc(leg.label) + '</small>' : '') +
+            '<img src="' + App.esc(App.inferStopPhoto(it)) + '" style="width:180px;height:95px;object-fit:cover;border-radius:10px;display:block;margin-bottom:6px">' +
+            '<strong>Day ' + (dIdx + 1) + ', Stop ' + seq + '</strong><br>' + App.esc(it.title || 'Stop') +
+            (leg && leg.mins > 0 ? '<br><small style="color:#1f6b6b;font-weight:700">' + App.esc(leg.label) + '</small>' : '') +
             (gLink ? '<br><a href="' + App.esc(gLink) + '" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>' : '');
-          var marker = window.L.marker(ll, { icon: icon }).bindPopup(popupHtml);
-          marker.addTo(routeLayerGroup);
-          markerLookup[key] = marker;
+          markerLookup[key] = window.L.marker(ll, { icon: icon }).bindPopup(popupHtml).addTo(routeLayerGroup);
 
           var subParts = ['Day ' + (dIdx + 1)];
           if (it.time) subParts.push(it.time);
@@ -1400,23 +1833,15 @@
           stopListHtml.push(
             '<button type="button" class="route-item-btn" disabled style="opacity:0.6;cursor:default">' +
               '<span class="route-num" style="background:#94a3b8">?</span>' +
-              '<span>' + App.esc(it.title || 'Untitled stop') +
-              '<div class="route-sub">Unpinned — tap Locate pins</div></span>' +
+              '<span>' + App.esc(it.title || 'Untitled') + '<div class="route-sub">Unpinned — tap Locate pins</div></span>' +
             '</button>'
           );
         }
       });
 
       if (dayCoords.length >= 2) {
-        var fallbackLine = window.L.polyline(dayCoords, {
-          color: color,
-          weight: 3.5,
-          opacity: 0.72,
-          dashArray: '6, 6'
-        }).addTo(routeLayerGroup);
-        if (!hasFlightJump) {
-          osrmJobs.push({ coords: dayCoords, color: color, fallbackLine: fallbackLine, legIds: dayLegKeys });
-        }
+        var fallbackLine = window.L.polyline(dayCoords, { color: color, weight: 3.5, opacity: 0.72, dashArray: '6, 6' }).addTo(routeLayerGroup);
+        if (!hasFlightJump) osrmJobs.push({ coords: dayCoords, color: color, fallbackLine: fallbackLine, legIds: dayLegKeys });
       }
     });
 
@@ -1424,30 +1849,21 @@
     else if (allBounds.length > 1) map.fitBounds(allBounds, { padding: [32, 32], maxZoom: 15 });
     setTimeout(function () { if (routeMap) routeMap.invalidateSize(); }, 90);
 
-    var summaryParts = [mappedCount + ' pinned'];
-    if (missingCount) summaryParts.push(missingCount + ' unpinned');
-    if (totalTravelMins > 0) summaryParts.push('Est. ' + App.formatDuration(totalTravelMins) + ' (' + Math.round(totalTravelKm) + ' km)');
-    mapStatus.textContent = summaryParts.join(', ');
-    mapStopList.innerHTML = stopListHtml.join('') || '<span class="status-pill">No stops yet.</span>';
+    var parts = [mappedCount + ' pinned'];
+    if (missingCount) parts.push(missingCount + ' unpinned');
+    if (totalTravelMins > 0) parts.push('Est. ' + App.formatDuration(totalTravelMins) + ' (' + Math.round(totalTravelKm) + ' km)');
+    mapStatus.textContent = parts.join(', ');
+    mapStopList.innerHTML = stopListHtml.join('') || '<span class="save-badge">No stops yet.</span>';
 
     var gRouteUrl = App.buildGoogleMapsRouteUrl(routeItemsForGmaps);
-    if (gRouteUrl) {
-      btnOpenGmapsRoute.href = gRouteUrl;
-      btnOpenGmapsRoute.classList.remove('hidden');
-    } else {
-      btnOpenGmapsRoute.classList.add('hidden');
-    }
+    if (gRouteUrl) { btnOpenGmapsRoute.href = gRouteUrl; btnOpenGmapsRoute.classList.remove('hidden'); }
+    else btnOpenGmapsRoute.classList.add('hidden');
 
-    if (osrmJobs.length) {
-      enhanceWithRoadRoutes(osrmJobs, renderSeq, mappedCount, missingCount);
-    }
+    if (osrmJobs.length) enhanceWithRoadRoutes(osrmJobs, renderSeq, mappedCount, missingCount);
   }
 
   async function enhanceWithRoadRoutes(jobs, seq, mappedCount, missingCount) {
-    var roadMins = 0;
-    var roadKm = 0;
-    var gotAnyRoad = false;
-
+    var roadMins = 0, roadKm = 0, gotAny = false;
     for (var i = 0; i < jobs.length; i++) {
       if (seq !== routeRenderSeq) return;
       var job = jobs[i];
@@ -1456,58 +1872,45 @@
       if (!parsed) {
         try {
           var res = await fetch('https://router.project-osrm.org/route/v1/driving/' + coordParam + '?overview=full&geometries=geojson');
-          if (res.ok) {
-            parsed = App.parseOsrmRoute(await res.json());
-            if (parsed) osrmCache[coordParam] = parsed;
-          }
+          if (res.ok) { parsed = App.parseOsrmRoute(await res.json()); if (parsed) osrmCache[coordParam] = parsed; }
         } catch (e) {}
       }
       if (seq !== routeRenderSeq || !parsed) continue;
-      gotAnyRoad = true;
+      gotAny = true;
       if (job.fallbackLine && routeLayerGroup) routeLayerGroup.removeLayer(job.fallbackLine);
       if (parsed.coords.length >= 2 && routeLayerGroup) {
         window.L.polyline(parsed.coords, { color: job.color, weight: 4, opacity: 0.9 }).addTo(routeLayerGroup);
       }
       parsed.legs.forEach(function (leg, lIdx) {
-        roadMins += leg.mins;
-        roadKm += leg.km;
+        roadMins += leg.mins; roadKm += leg.km;
         var el = document.getElementById(job.legIds[lIdx]);
         if (el) el.textContent = leg.label;
       });
     }
-
-    if (seq === routeRenderSeq && gotAnyRoad) {
+    if (seq === routeRenderSeq && gotAny) {
       var parts = [mappedCount + ' pinned'];
       if (missingCount) parts.push(missingCount + ' unpinned');
       parts.push('Road total ' + App.formatDuration(roadMins) + ' (' + Math.round(roadKm) + ' km)');
-      mapStatus.textContent = parts.join(', ');
+      document.getElementById('mapStatus').textContent = parts.join(', ');
     }
   }
 
   async function locateMissingPins() {
     var btn = document.getElementById('btnLocatePins');
+    var mapStatus = document.getElementById('mapStatus');
     var pending = [];
     trip.days.forEach(function (d, dIdx) {
       if (typeof mapFilterDay === 'number' && mapFilterDay !== dIdx) return;
       d.items.forEach(function (it) {
         if (!App.validCoord(it.lat, it.lng) && it.title && it.title.trim()) {
           var parsed = App.parseLatLngFromMapUrl(it.mapUrl);
-          if (parsed) {
-            it.lat = parsed.lat;
-            it.lng = parsed.lng;
-          } else {
-            pending.push(it);
-          }
+          if (parsed) { it.lat = parsed.lat; it.lng = parsed.lng; }
+          else pending.push(it);
         }
       });
     });
 
-    if (!pending.length) {
-      renderRouteMap();
-      persist(false);
-      mapStatus.textContent = 'All stops are pinned';
-      return;
-    }
+    if (!pending.length) { renderFullAtlasMap(); persist(false); mapStatus.textContent = 'All stops are pinned'; return; }
 
     btn.disabled = true;
     var found = 0;
@@ -1531,300 +1934,138 @@
     }
     btn.disabled = false;
     persist(false);
-    renderRouteMap();
+    renderFullAtlasMap();
     mapStatus.textContent = 'Located ' + found + ' of ' + pending.length + ' stops';
   }
 
-  // ---------- 5. EDITORIAL DOSSIER EDITOR ----------
-  function renderEditor() {
-    var html = [];
-
-    html.push('<section class="ed-section">');
-    html.push('<input class="ed-title-input" type="text" data-field="title" value="' + App.esc(trip.title) + '" placeholder="Trip title">');
-    html.push('<div class="field-grid">');
-    html.push('<div class="field"><label>Dates</label><input type="text" data-field="dates" value="' + App.esc(trip.dates) + '" placeholder="Jan 6 – Jan 10, 2027"></div>');
-    html.push('<div class="field"><label>Travelers</label><input type="text" data-field="group" value="' + App.esc(trip.group) + '" placeholder="8 people"></div>');
-    html.push('</div>');
-    html.push('<div class="field"><label>Flights, hotels &amp; transport (visible to clients)</label><textarea data-field="logistics" rows="2" placeholder="Flight times, hotel names, transport summary...">' + App.esc(trip.logistics) + '</textarea></div>');
-    html.push(
-      '<div class="private-strip">' +
-        '<span class="private-strip-label">Private owner notes (never shown to clients or printed)</span>' +
-        '<textarea data-field="privateNotes" rows="4" placeholder="Booking numbers, PNRs, driver phone, prices, room lists...">' + App.esc(trip.privateNotes) + '</textarea>' +
-      '</div>'
-    );
-    html.push('</section>');
-
-    html.push('<section class="ed-section">');
-    html.push('<div class="ed-section-head"><h2>Before you go</h2><button type="button" class="btn btn-sm" data-add-reminder="1">Add reminder</button></div>');
-    trip.reminders.forEach(function (r, idx) {
-      html.push(
-        '<div class="reminder-row">' +
-          '<input type="text" data-reminder="' + idx + '" value="' + App.esc(r) + '" placeholder="Passport, weather, baggage reminder...">' +
-          '<button type="button" class="btn btn-ghost btn-sm btn-danger" data-del-reminder="' + idx + '" aria-label="Remove reminder">Remove</button>' +
-        '</div>'
-      );
-    });
-    html.push('</section>');
-
-    trip.days.forEach(function (day, dIdx) {
-      var color = DAY_COLORS[dIdx % DAY_COLORS.length];
-      html.push('<section class="day-block">');
-      html.push(
-        '<div class="day-head">' +
-          '<span class="day-badge" style="background:' + color + '">' + (dIdx + 1) + '</span>' +
-          '<input class="day-title-input" type="text" data-day="' + dIdx + '" data-key="title" value="' + App.esc(day.title) + '" placeholder="Day title">' +
-          '<button type="button" class="btn btn-ghost btn-sm" data-move-day="' + dIdx + '" data-dir="-1" title="Move day up">↑</button>' +
-          '<button type="button" class="btn btn-ghost btn-sm" data-move-day="' + dIdx + '" data-dir="1" title="Move day down">↓</button>' +
-          '<button type="button" class="btn btn-ghost btn-sm btn-danger" data-del-day="' + dIdx + '">Delete</button>' +
-        '</div>'
-      );
-      html.push('<div class="field"><label>Day summary (visible to clients)</label><input type="text" data-day="' + dIdx + '" data-key="note" value="' + App.esc(day.note) + '" placeholder="Pacing, weather, or walking notes"></div>');
-      html.push(
-        '<div class="private-strip" style="margin:0 0 14px">' +
-          '<span class="private-strip-label">Private day note (owner only)</span>' +
-          '<input type="text" data-day="' + dIdx + '" data-key="privateNote" value="' + App.esc(day.privateNote) + '" placeholder="Pickup timing, QR tickets, reservations...">' +
-        '</div>'
-      );
-
-      html.push('<div class="stop-list">');
-      day.items.forEach(function (it, iIdx) {
-        var opts = App.TAGS.map(function (t) {
-          return '<option value="' + t + '"' + (it.tag === t ? ' selected' : '') + '>' + t + '</option>';
-        }).join('');
-        var validMap = App.safeHttpUrl(it.mapUrl);
-        html.push('<div class="stop-item">');
-        html.push(
-          '<div class="stop-top">' +
-            '<input type="text" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="time" value="' + App.esc(it.time) + '" placeholder="Time">' +
-            '<select data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="tag">' + opts + '</select>' +
-            '<input type="text" class="stop-title" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="title" value="' + App.esc(it.title) + '" placeholder="Place or activity">' +
-            '<div class="stop-controls">' +
-              '<button type="button" class="btn btn-sm" data-move-item="' + dIdx + ':' + iIdx + '" data-dir="-1" title="Move up">↑</button>' +
-              '<button type="button" class="btn btn-sm" data-move-item="' + dIdx + ':' + iIdx + '" data-dir="1" title="Move down">↓</button>' +
-              '<button type="button" class="btn btn-sm btn-danger" data-del-item="' + dIdx + ':' + iIdx + '" title="Delete stop">×</button>' +
+  // ---------- 6. TRIPS VISUAL GALLERY ----------
+  function renderTripsGallery() {
+    var grid = document.getElementById('tripsGrid');
+    grid.innerHTML = store.trips.map(function (t) {
+      var isActive = t.id === store.activeId;
+      var cover = App.getTripCover(t);
+      return (
+        '<article class="trip-tile' + (isActive ? ' active' : '') + '">' +
+          '<div class="trip-tile-img"><img src="' + App.esc(cover) + '" alt="' + App.esc(t.title) + '">' +
+            (isActive ? '<span class="trip-tile-badge">Active</span>' : '') +
+          '</div>' +
+          '<div class="trip-tile-body">' +
+            '<h3>' + App.esc(t.title || 'Untitled trip') + '</h3>' +
+            '<div class="trip-tile-meta">' + App.esc(t.dates || 'No dates set') + '</div>' +
+            '<div class="trip-tile-meta">' + t.days.length + ' days · ' + App.esc(t.group || 'Travelers') + '</div>' +
+            '<div class="trip-tile-actions">' +
+              '<button type="button" class="btn btn-teal btn-sm" data-pick-trip="' + App.esc(t.id) + '">' + (isActive ? 'Open' : 'Switch') + '</button>' +
+              '<button type="button" class="btn btn-sm" data-dup-trip="' + App.esc(t.id) + '">Duplicate</button>' +
+              '<button type="button" class="btn btn-sm btn-danger" data-rm-trip="' + App.esc(t.id) + '">Delete</button>' +
             '</div>' +
-          '</div>'
-        );
-        html.push('<input type="text" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="note" value="' + App.esc(it.note) + '" placeholder="Notes, restaurant tips, accessibility...">');
-        html.push(
-          '<div class="stop-map-row">' +
-            '<input type="text" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="mapUrl" value="' + App.esc(it.mapUrl || '') + '" placeholder="Google Maps link (https://maps.google.com/...)">' +
-            '<button type="button" class="btn btn-sm" data-auto-map="' + dIdx + ':' + iIdx + '">Auto map</button>' +
-            (validMap ? '<a class="btn btn-sm" href="' + App.esc(validMap) + '" target="_blank" rel="noopener noreferrer">Open</a>' : '') +
-          '</div>'
-        );
-        html.push('</div>');
-      });
-      html.push('</div>');
-
-      html.push('<div class="stop-actions"><button type="button" class="btn btn-sm" data-add-item="' + dIdx + '">Add stop</button></div>');
-      html.push('</section>');
-    });
-
-    html.push('<div class="stop-actions"><button type="button" class="btn btn-primary" data-add-day="1">Add day</button></div>');
-    editorView.innerHTML = html.join('\n');
+          '</div>' +
+        '</article>'
+      );
+    }).join('');
   }
 
-  // ---------- 6. EVENTS ----------
-  editorView.addEventListener('input', function (e) {
-    var el = e.target;
-    if (el.dataset.field) {
-      trip[el.dataset.field] = el.value;
-      persist(el.dataset.field === 'title' || el.dataset.field === 'dates');
-    } else if (el.dataset.reminder !== undefined) {
-      trip.reminders[Number(el.dataset.reminder)] = el.value;
-      persist(false);
-    } else if (el.dataset.item !== undefined) {
-      var targetStop = trip.days[Number(el.dataset.day)].items[Number(el.dataset.item)];
-      targetStop[el.dataset.key] = el.value;
-      if (el.dataset.key === 'mapUrl') {
-        var coords = App.parseLatLngFromMapUrl(el.value);
-        if (coords) {
-          targetStop.lat = coords.lat;
-          targetStop.lng = coords.lng;
-          renderRouteMap();
-        }
-      }
-      persist(false);
-    } else if (el.dataset.day !== undefined && el.dataset.key) {
-      trip.days[Number(el.dataset.day)][el.dataset.key] = el.value;
-      persist(false);
-    }
+  // ---------- 7. PRIVATE & SHARE TAB ----------
+  function updateSharePreview() {
+    var slug = App.slugify(document.getElementById('shareSlugInput').value || trip.shareSlug || trip.title);
+    var url = App.buildShareUrl(window.location.href, slug);
+    document.getElementById('shareUrlPreview').innerHTML = url
+      ? '<a href="' + App.esc(url) + '" target="_blank" rel="noopener noreferrer" style="color:var(--teal);font-weight:700">' + App.esc(url) + '</a>'
+      : 'Choose a link name like guangzhou-jan-2027';
+  }
+
+  function renderShareTab() {
+    document.getElementById('shareCloudCard').classList.toggle('hidden', !currentUser);
+    document.getElementById('shareSlugInput').value = trip.shareSlug || App.slugify(trip.title);
+    document.getElementById('privateTripName').textContent = trip.title || 'this trip';
+    document.getElementById('privateNotesBox').value = trip.privateNotes || '';
+    updateSharePreview();
+  }
+
+  async function publishActiveTrip() {
+    if (!sb || !currentUser) return;
+    var input = document.getElementById('shareSlugInput');
+    var state = document.getElementById('shareState');
+    var slug = App.slugify(input.value || trip.shareSlug || trip.title);
+    if (!slug) { alert('Enter a short link name first.'); return; }
+    trip.shareSlug = slug;
+    input.value = slug;
+    updateSharePreview();
+
+    state.textContent = 'Publishing…';
+    var saved = await saveToCloud();
+    if (!saved) { state.textContent = 'Save failed'; return; }
+    var res = await sb.from('travel_shared').upsert(
+      { slug: slug, owner_id: currentUser.id, data: App.sanitizeForClient(trip), updated_at: new Date().toISOString() },
+      { onConflict: 'slug' }
+    );
+    state.textContent = res.error ? ('Publish failed: ' + res.error.message) : 'Published! Ready to share on WhatsApp';
+  }
+
+  async function unpublishActiveTrip() {
+    if (!sb || !currentUser) return;
+    var slug = App.slugify(document.getElementById('shareSlugInput').value || trip.shareSlug);
+    if (!slug || !confirm('Remove public link "' + slug + '"?')) return;
+    var res = await sb.from('travel_shared').delete().eq('slug', slug).eq('owner_id', currentUser.id);
+    document.getElementById('shareState').textContent = res.error ? 'Remove failed' : 'Unpublished';
+  }
+
+  // ---------- 8. EVENTS ----------
+  document.querySelectorAll('[data-nav]').forEach(function (btn) {
+    btn.onclick = function () { setTab(btn.dataset.nav); };
   });
 
-  editorView.addEventListener('change', function (e) {
-    var el = e.target;
-    if (el.tagName === 'SELECT' && el.dataset.item !== undefined) {
-      trip.days[Number(el.dataset.day)].items[Number(el.dataset.item)][el.dataset.key] = el.value;
-      persist(false);
-    }
-  });
-
-  editorView.addEventListener('click', function (e) {
-    var btn = e.target.closest('button');
-    if (!btn) return;
-    if (btn.dataset.addReminder) {
-      trip.reminders.push('');
-    } else if (btn.dataset.delReminder !== undefined) {
-      trip.reminders.splice(Number(btn.dataset.delReminder), 1);
-    } else if (btn.dataset.addDay) {
-      trip.days.push({ title: 'Day ' + (trip.days.length + 1), note: '', privateNote: '', items: [{ time: '', tag: 'Sight', title: '', note: '', mapUrl: '' }] });
-    } else if (btn.dataset.delDay !== undefined) {
-      if (!confirm('Delete this entire day?')) return;
-      trip.days.splice(Number(btn.dataset.delDay), 1);
-    } else if (btn.dataset.moveDay !== undefined) {
-      var d = Number(btn.dataset.moveDay), t = d + Number(btn.dataset.dir);
-      if (t >= 0 && t < trip.days.length) { var tmp = trip.days[d]; trip.days[d] = trip.days[t]; trip.days[t] = tmp; }
-    } else if (btn.dataset.addItem !== undefined) {
-      trip.days[Number(btn.dataset.addItem)].items.push({ time: '', tag: 'Sight', title: '', note: '', mapUrl: '' });
-    } else if (btn.dataset.autoMap !== undefined) {
-      var m = btn.dataset.autoMap.split(':').map(Number);
-      var item = trip.days[m[0]].items[m[1]];
-      if (!item.title.trim()) { alert('Type a place name first.'); return; }
-      item.mapUrl = App.makeGoogleMapsUrl(item.title);
-    } else if (btn.dataset.delItem !== undefined) {
-      var p = btn.dataset.delItem.split(':').map(Number);
-      trip.days[p[0]].items.splice(p[1], 1);
-    } else if (btn.dataset.moveItem !== undefined) {
-      var q = btn.dataset.moveItem.split(':').map(Number);
-      var arr = trip.days[q[0]].items, to = q[1] + Number(btn.dataset.dir);
-      if (to >= 0 && to < arr.length) { var sw = arr[q[1]]; arr[q[1]] = arr[to]; arr[to] = sw; }
-    } else {
-      return;
-    }
-    persist(false);
-    renderEditor();
-    renderRouteMap();
-  });
-
-  function switchToTripById(id) {
+  function switchTrip(id, nextTab) {
     store.activeId = id;
     trip = App.getActiveTrip(store);
-    shareState.textContent = '';
     persist(true);
-    setMode(mode);
+    setTab(nextTab || currentTab);
   }
 
-  tripSelect.onchange = function () { switchToTripById(tripSelect.value); };
+  tripSelect.onchange = function () { switchTrip(tripSelect.value); };
+  btnSyncSave.onclick = saveToCloud;
+  document.getElementById('btnWidgetExpandMap').onclick = function () { setTab('map'); };
+  document.getElementById('btnMiniExploreMap').onclick = function () { setTab('map'); };
+  document.getElementById('btnItinVisual').onclick = function () { itinSubMode = 'visual'; renderItineraryTab(); };
+  document.getElementById('btnItinEdit').onclick = function () { itinSubMode = 'edit'; renderItineraryTab(); };
+  document.getElementById('btnItinTextSize').onclick = function () { document.body.classList.toggle('large-text'); };
+  document.getElementById('btnItinPrint').onclick = function () { printView.innerHTML = App.renderReadOnlyBody(trip); window.print(); };
 
-  mapDayPills.addEventListener('click', function (e) {
-    var btn = e.target.closest('button[data-map-day]');
-    if (!btn) return;
-    var val = btn.dataset.mapDay;
-    mapFilterDay = (val === 'world' || val === 'all') ? val : Number(val);
-    renderRouteMap();
-  });
-
-  mapStopList.addEventListener('click', function (e) {
-    var worldBtn = e.target.closest('button[data-world-trip]');
-    if (worldBtn) {
-      var targetId = worldBtn.dataset.worldTrip;
-      if (targetId !== store.activeId) switchToTripById(targetId);
-      var tripMarker = markerLookup['trip:' + targetId];
-      if (tripMarker && routeMap) {
-        routeMap.setView(tripMarker.getLatLng(), 5, { animate: true });
-        tripMarker.openPopup();
-      }
-      return;
-    }
-    var btn = e.target.closest('button[data-focus-pin]');
-    if (!btn) return;
-    var marker = markerLookup[btn.dataset.focusPin];
-    if (marker && routeMap) {
-      routeMap.setView(marker.getLatLng(), 15, { animate: true });
-      marker.openPopup();
-    }
-  });
-
-  document.getElementById('routeMap').addEventListener('click', function (e) {
-    var openBtn = e.target.closest('button[data-open-trip]');
-    if (!openBtn) return;
-    switchToTripById(openBtn.dataset.openTrip);
-  });
-
-  document.getElementById('btnLocatePins').onclick = locateMissingPins;
-  document.getElementById('btnToggleMap').onclick = function () {
-    mapSidebar.classList.toggle('mobile-hidden');
-    if (!mapSidebar.classList.contains('mobile-hidden')) renderRouteMap();
+  document.getElementById('privateNotesBox').oninput = function (e) {
+    trip.privateNotes = e.target.value;
+    persist(false);
   };
-  document.getElementById('btnCloseMobileMap').onclick = function () {
-    mapSidebar.classList.add('mobile-hidden');
-  };
-
-  shareSlugInput.oninput = function () {
-    trip.shareSlug = App.slugify(shareSlugInput.value);
+  document.getElementById('shareSlugInput').oninput = function (e) {
+    trip.shareSlug = App.slugify(e.target.value);
     updateSharePreview();
     persist(false);
   };
-
   document.getElementById('btnPublish').onclick = publishActiveTrip;
   document.getElementById('btnUnpublish').onclick = unpublishActiveTrip;
   document.getElementById('btnCopyLink').onclick = function () {
-    var url = App.buildShareUrl(window.location.href, shareSlugInput.value || trip.shareSlug || trip.title);
+    var url = App.buildShareUrl(window.location.href, document.getElementById('shareSlugInput').value || trip.shareSlug || trip.title);
     if (!url) return;
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { shareState.textContent = 'Link copied'; });
-    } else {
-      prompt('Copy client link:', url);
-    }
+      navigator.clipboard.writeText(url).then(function () { document.getElementById('shareState').textContent = 'WhatsApp link copied!'; });
+    } else prompt('Copy link:', url);
   };
+  document.getElementById('btnExportHtml').onclick = function () {
+    downloadFile(App.slugify(trip.title || 'trip') + '-readonly.html', App.exportReadOnlyHtml(trip), 'text/html;charset=utf-8');
+  };
+  document.getElementById('btnPrint').onclick = function () { printView.innerHTML = App.renderReadOnlyBody(trip); window.print(); };
 
   document.getElementById('btnNewTrip').onclick = function () {
     var next = App.createBlankTrip('Trip ' + (store.trips.length + 1));
     store.trips.push(next);
     store.activeId = next.id;
     trip = next;
-    shareState.textContent = '';
     persist(true);
-    setMode('edit');
+    itinSubMode = 'edit';
+    setTab('itinerary');
   };
-
-  document.getElementById('btnDupTrip').onclick = function () {
-    closeMenu();
-    var copy = App.duplicateTrip(trip);
-    store.trips.push(copy);
-    store.activeId = copy.id;
-    trip = copy;
-    shareState.textContent = '';
-    persist(true);
-    setMode('edit');
-  };
-
-  document.getElementById('btnDelTrip').onclick = function () {
-    closeMenu();
-    if (!confirm('Delete "' + (trip.title || 'this trip') + '"?')) return;
-    App.deleteTripFromStore(store, trip.id);
-    trip = App.getActiveTrip(store);
-    shareState.textContent = '';
-    persist(true);
-    setMode('edit');
-  };
-
-  tabEdit.onclick = function () { setMode('edit'); };
-  tabPreview.onclick = function () { setMode('preview'); };
-  btnSyncSave.onclick = saveToCloud;
-
-  document.getElementById('btnExportHtml').onclick = function () {
-    closeMenu();
-    downloadFile(App.slugify(trip.title || 'trip') + '-readonly.html', App.exportReadOnlyHtml(trip), 'text/html;charset=utf-8');
-  };
-
-  document.getElementById('btnPrint').onclick = function () {
-    closeMenu();
-    printView.innerHTML = App.renderReadOnlyBody(trip);
-    window.print();
-  };
-
   document.getElementById('btnSaveJson').onclick = function () {
-    closeMenu();
     downloadFile('travel-planner-backup.json', JSON.stringify(store, null, 2), 'application/json;charset=utf-8');
   };
-
-  document.getElementById('btnLoadJson').onclick = function () {
-    closeMenu();
-    fileInput.value = '';
-    fileInput.click();
-  };
+  document.getElementById('btnLoadJson').onclick = function () { fileInput.value = ''; fileInput.click(); };
 
   fileInput.onchange = function () {
     var file = fileInput.files && fileInput.files[0];
@@ -1833,7 +2074,7 @@
     reader.onload = function () {
       try {
         var check = App.validateStore(JSON.parse(reader.result));
-        if (!check.ok) { alert('Could not import file: ' + check.error); return; }
+        if (!check.ok) { alert('Could not import: ' + check.error); return; }
         if (check.kind === 'store') {
           if (!confirm('Replace your current ' + store.trips.length + ' trip(s) with ' + check.store.trips.length + ' trip(s)?')) return;
           store = check.store;
@@ -1845,35 +2086,135 @@
           trip = check.trip;
         }
         persist(true);
-        setMode(mode);
-      } catch (err) {
-        alert('Invalid JSON file.');
-      }
+        setTab('home');
+      } catch (err) { alert('Invalid JSON file.'); }
     };
     reader.readAsText(file);
   };
 
+  document.getElementById('tripsGrid').addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.pickTrip) {
+      switchTrip(btn.dataset.pickTrip, 'home');
+    } else if (btn.dataset.dupTrip) {
+      var orig = store.trips.find(function (t) { return t.id === btn.dataset.dupTrip; });
+      if (!orig) return;
+      var copy = App.duplicateTrip(orig);
+      store.trips.push(copy);
+      switchTrip(copy.id, 'trips');
+    } else if (btn.dataset.rmTrip) {
+      if (!confirm('Delete this trip?')) return;
+      App.deleteTripFromStore(store, btn.dataset.rmTrip);
+      trip = App.getActiveTrip(store);
+      persist(true);
+      renderTripsGallery();
+    }
+  });
+
+  // Editor events
+  var editorEl = document.getElementById('editorView');
+  editorEl.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el.dataset.field) {
+      trip[el.dataset.field] = el.value;
+      persist(el.dataset.field === 'title');
+    } else if (el.dataset.reminder !== undefined) {
+      trip.reminders[Number(el.dataset.reminder)] = el.value;
+      persist(false);
+    } else if (el.dataset.item !== undefined) {
+      var stop = trip.days[Number(el.dataset.day)].items[Number(el.dataset.item)];
+      stop[el.dataset.key] = el.value;
+      if (el.dataset.key === 'mapUrl') {
+        var coords = App.parseLatLngFromMapUrl(el.value);
+        if (coords) { stop.lat = coords.lat; stop.lng = coords.lng; }
+      }
+      persist(false);
+    } else if (el.dataset.day !== undefined && el.dataset.key) {
+      trip.days[Number(el.dataset.day)][el.dataset.key] = el.value;
+      persist(false);
+    }
+  });
+
+  editorEl.addEventListener('change', function (e) {
+    var el = e.target;
+    if (el.tagName === 'SELECT' && el.dataset.item !== undefined) {
+      trip.days[Number(el.dataset.day)].items[Number(el.dataset.item)][el.dataset.key] = el.value;
+      persist(false);
+    }
+  });
+
+  editorEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.addReminder) trip.reminders.push('');
+    else if (btn.dataset.delReminder !== undefined) trip.reminders.splice(Number(btn.dataset.delReminder), 1);
+    else if (btn.dataset.addDay) trip.days.push({ title: 'Day ' + (trip.days.length + 1), note: '', privateNote: '', items: [{ time: '', tag: 'Sight', title: '', note: '', mapUrl: '', imageUrl: '' }] });
+    else if (btn.dataset.delDay !== undefined) { if (!confirm('Delete this day?')) return; trip.days.splice(Number(btn.dataset.delDay), 1); }
+    else if (btn.dataset.moveDay !== undefined) {
+      var d = Number(btn.dataset.moveDay), t = d + Number(btn.dataset.dir);
+      if (t >= 0 && t < trip.days.length) { var tmp = trip.days[d]; trip.days[d] = trip.days[t]; trip.days[t] = tmp; }
+    } else if (btn.dataset.addItem !== undefined) trip.days[Number(btn.dataset.addItem)].items.push({ time: '', tag: 'Sight', title: '', note: '', mapUrl: '', imageUrl: '' });
+    else if (btn.dataset.autoMap !== undefined) {
+      var m = btn.dataset.autoMap.split(':').map(Number);
+      var it = trip.days[m[0]].items[m[1]];
+      if (!it.title.trim()) { alert('Type a place name first.'); return; }
+      it.mapUrl = App.makeGoogleMapsUrl(it.title);
+    } else if (btn.dataset.delItem !== undefined) {
+      var p = btn.dataset.delItem.split(':').map(Number);
+      trip.days[p[0]].items.splice(p[1], 1);
+    } else if (btn.dataset.moveItem !== undefined) {
+      var q = btn.dataset.moveItem.split(':').map(Number);
+      var arr = trip.days[q[0]].items, to = q[1] + Number(btn.dataset.dir);
+      if (to >= 0 && to < arr.length) { var sw = arr[q[1]]; arr[q[1]] = arr[to]; arr[to] = sw; }
+    } else return;
+    persist(false);
+    renderEditor();
+  });
+
+  // Full Atlas Map events
+  document.getElementById('mapDayPills').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-map-day]');
+    if (!btn) return;
+    var val = btn.dataset.mapDay;
+    mapFilterDay = (val === 'world' || val === 'all') ? val : Number(val);
+    renderFullAtlasMap();
+  });
+
+  document.getElementById('mapStopList').addEventListener('click', function (e) {
+    var worldBtn = e.target.closest('button[data-world-trip]');
+    if (worldBtn) {
+      var targetId = worldBtn.dataset.worldTrip;
+      if (targetId !== store.activeId) switchTrip(targetId, 'map');
+      var m = markerLookup['trip:' + targetId];
+      if (m && routeMap) { routeMap.setView(m.getLatLng(), 5, { animate: true }); m.openPopup(); }
+      return;
+    }
+    var btn = e.target.closest('button[data-focus-pin]');
+    if (!btn) return;
+    var marker = markerLookup[btn.dataset.focusPin];
+    if (marker && routeMap) { routeMap.setView(marker.getLatLng(), 15, { animate: true }); marker.openPopup(); }
+  });
+
+  document.getElementById('routeMap').addEventListener('click', function (e) {
+    var openBtn = e.target.closest('button[data-open-trip]');
+    if (!openBtn) return;
+    switchTrip(openBtn.dataset.openTrip, 'home');
+  });
+  document.getElementById('btnLocatePins').onclick = locateMissingPins;
+
+  // Auth & Boot
   btnSignOut.onclick = async function () {
-    closeMenu();
     if (sb) await sb.auth.signOut();
     currentUser = null;
     showOnly(authScreen);
   };
 
-  // Close More menu when clicking outside
-  document.addEventListener('click', function (e) {
-    if (moreMenu.open && !moreMenu.contains(e.target)) closeMenu();
-  });
-
-  // Setup & Login forms
   document.getElementById('setupForm').onsubmit = function (e) {
     e.preventDefault();
     var url = document.getElementById('sbUrl').value.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/$/, '');
     var key = document.getElementById('sbKey').value.trim();
-    if (!/^https:\/\/.+\.supabase\.co$/i.test(url)) {
-      showError('setupErr', 'Enter a valid Supabase Project URL (https://xxxxx.supabase.co).');
-      return;
-    }
+    if (!/^https:\/\/.+\.supabase\.co$/i.test(url)) { showError('setupErr', 'Enter a valid Supabase Project URL.'); return; }
     localStorage.setItem(App.SB_CONFIG_KEY, JSON.stringify({ url: url, anonKey: key }));
     showError('setupErr', '');
     bootOwnerFlow();
@@ -1881,10 +2222,7 @@
 
   document.getElementById('btnReconfig').onclick = function () {
     var cfg = getSbConfig();
-    if (cfg) {
-      document.getElementById('sbUrl').value = cfg.url;
-      document.getElementById('sbKey').value = cfg.anonKey;
-    }
+    if (cfg) { document.getElementById('sbUrl').value = cfg.url; document.getElementById('sbKey').value = cfg.anonKey; }
     showOnly(setupScreen);
   };
 
@@ -1898,10 +2236,7 @@
       password: document.getElementById('loginPassword').value
     });
     btn.disabled = false;
-    if (res.error) {
-      showError('authErr', res.error.message);
-      return;
-    }
+    if (res.error) { showError('authErr', res.error.message); return; }
     await enterOwnerApp(res.data.user);
   };
 
@@ -1909,12 +2244,16 @@
     currentUser = user;
     btnSyncSave.classList.toggle('hidden', !user);
     btnSignOut.classList.toggle('hidden', !user);
+    if (user && user.email) {
+      var name = user.email.split('@')[0].replace(/[^a-zA-Z]/g, ' ').trim();
+      if (name) document.getElementById('greetingTitle').textContent = 'Hello, ' + name.charAt(0).toUpperCase() + name.slice(1) + ' 👋';
+    }
     store = user ? await loadCloudStore() : loadLocalStore();
     trip = App.getActiveTrip(store);
     showOnly(ownerApp);
-    renderTripBar();
-    setMode('edit');
+    renderTripSelect();
     printView.innerHTML = App.renderReadOnlyBody(trip);
+    setTab('home');
   }
 
   async function bootOwnerFlow() {
