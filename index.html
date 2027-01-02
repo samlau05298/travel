@@ -9,207 +9,364 @@
 <meta name="apple-mobile-web-app-title" content="Travel">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <title>Travel Planner</title>
 <style>
   :root {
-    --bg: #f6f5f0;
-    --card: #ffffff;
-    --text: #1f2328;
-    --muted: #59636e;
-    --border: #e2dfd7;
-    --accent: #0f766e;
-    --accent-soft: #e6f4f1;
+    --paper: #ffffff;
+    --mist: #f3f5f7;
+    --ink: #0f172a;
+    --slate: #475569;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-soft: #f1f5f9;
+    --blue: #1d4ed8;
+    --blue-hover: #1e40af;
+    --blue-soft: #eff6ff;
     --private-bg: #fffbeb;
-    --private-border: #f5d061;
-    --private-text: #854d0e;
+    --private-edge: #eab308;
+    --private-ink: #854d0e;
     --danger: #b91c1c;
     --fs: 15px;
+    --topbar-h: 58px;
   }
+
   * { box-sizing: border-box; }
+
   body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: var(--fs)/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    padding-bottom: 64px;
+    background: var(--paper);
+    color: var(--ink);
+    font: var(--fs)/1.6 "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
   }
-  body.large-text { --fs: 18px; }
+  body.large-text { --fs: 19px; }
 
+  :focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  /* ---- Top Chrome (Slim, Calm, Uncluttered) ---- */
   .topbar {
     position: sticky;
     top: 0;
-    z-index: 20;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border);
-    padding: 10px 16px;
-  }
-  .topbar-inner {
-    max-width: 1320px;
-    margin: 0 auto;
+    z-index: 30;
+    height: var(--topbar-h);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 0 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 12px;
   }
-  .mode-switch {
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand {
+    font: 600 18px/1 "Fraunces", Georgia, serif;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .trip-picker {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .trip-picker select {
+    width: auto;
+    max-width: 260px;
+    padding: 6px 28px 6px 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 8px;
+    background: var(--mist);
+    border: 1px solid transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .trip-picker select:hover { border-color: var(--line); background: #fff; }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .segmented {
     display: inline-flex;
-    background: #eceae3;
+    background: var(--mist);
     padding: 3px;
-    border-radius: 10px;
+    border-radius: 9px;
     gap: 2px;
   }
-  .mode-switch button {
+  .segmented button {
     border: none;
     background: transparent;
     padding: 6px 12px;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 13px;
-    color: var(--muted);
+    border-radius: 6px;
+    font: 600 13px/1 inherit;
+    color: var(--slate);
     cursor: pointer;
   }
-  .mode-switch button.active {
+  .segmented button.active {
     background: #fff;
-    color: var(--text);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
   }
-  .toolbar-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
   .btn {
-    font: 13px/1 inherit;
-    font-weight: 500;
-    padding: 8px 11px;
+    font: 600 13px/1 inherit;
+    padding: 8px 13px;
     border-radius: 8px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--line);
     background: #fff;
-    color: var(--text);
+    color: var(--ink);
     cursor: pointer;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 6px;
+    white-space: nowrap;
   }
-  .btn:hover { background: #f2f0ea; }
-  .btn:disabled { opacity: 0.55; cursor: wait; }
-  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn-primary:hover { background: #0d635c; }
+  .btn:hover { background: var(--mist); }
+  .btn:disabled { opacity: 0.5; cursor: wait; }
+  .btn-primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn-primary:hover { background: #1e293b; }
+  .btn-accent { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-accent:hover { background: var(--blue-hover); }
+  .btn-ghost { border-color: transparent; background: transparent; color: var(--slate); }
+  .btn-ghost:hover { background: var(--mist); color: var(--ink); }
   .btn-danger { color: var(--danger); }
-  .btn-sm { padding: 6px 9px; font-size: 12px; }
-  .btn-block { width: 100%; padding: 11px; font-size: 14px; font-weight: 600; }
-  .status { font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .btn-danger:hover { background: #fef2f2; border-color: #fecaca; }
+  .btn-sm { padding: 6px 10px; font-size: 12.5px; }
+  .btn-block { width: 100%; padding: 11px 14px; font-size: 14px; }
 
-  .wrap { max-width: 900px; margin: 18px auto 0; padding: 0 16px; }
-  .wrap-owner { max-width: 1320px; }
-  .owner-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 410px;
-    gap: 18px;
-    align-items: start;
-  }
-  .owner-layout.single-col { grid-template-columns: minmax(0, 1fr); }
-  .map-sidebar {
-    position: sticky;
-    top: 66px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px;
-  }
-  .map-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-    flex-wrap: wrap;
-  }
-  .map-title { font-size: 14px; font-weight: 700; color: var(--accent); }
-  .map-day-pills {
-    display: flex;
-    gap: 5px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-  }
-  .day-pill {
-    font: 12px/1 inherit;
-    font-weight: 600;
-    padding: 5px 9px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: #fff;
+  .status-pill {
+    font-size: 12px;
+    font-weight: 500;
     color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Clean overflow menu so topbar stays crisp */
+  .menu-wrap { position: relative; }
+  .menu-wrap summary {
+    list-style: none;
+    font: 600 13px/1 inherit;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+  }
+  .menu-wrap summary::-webkit-details-marker { display: none; }
+  .menu-wrap summary:hover { background: var(--mist); }
+  .menu-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    min-width: 205px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 50;
+  }
+  .menu-panel button {
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    padding: 9px 10px;
+    border-radius: 7px;
+    font: 500 13px/1.2 inherit;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .menu-panel button:hover { background: var(--mist); }
+  .menu-panel button.danger { color: var(--danger); }
+  .menu-panel button.danger:hover { background: #fef2f2; }
+  .menu-sep { height: 1px; background: var(--line-soft); margin: 4px 2px; }
+
+  /* ---- Split Atlas Layout (50/50 Editorial Workspace + Full-Height Live Map) ---- */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(380px, 0.95fr);
+    min-height: calc(100vh - var(--topbar-h));
+  }
+  .workspace.preview-only {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dossier-pane {
+    padding: 28px clamp(18px, 3vw, 44px) 96px;
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* Full-height right-hand Atlas — the single bold anchor */
+  .atlas-pane {
+    position: sticky;
+    top: var(--topbar-h);
+    height: calc(100vh - var(--topbar-h));
+    border-left: 1px solid var(--line);
+    background: var(--mist);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .atlas-bar {
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.95);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 5;
+  }
+  .atlas-bar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .atlas-heading {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .atlas-pills {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .atlas-pills::-webkit-scrollbar { display: none; }
+
+  .day-pill {
+    font: 600 12.5px/1 inherit;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--slate);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
+    white-space: nowrap;
   }
-  .day-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .day-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .day-pill:hover { border-color: #cbd5e1; color: var(--ink); }
+  .day-pill.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .day-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  .atlas-map-wrap {
+    position: relative;
+    flex: 1 1 56%;
+    min-height: 260px;
+  }
   #routeMap {
     width: 100%;
-    height: 350px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: #eef2f1;
+    height: 100%;
     z-index: 1;
   }
+
   .map-pin {
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
     color: #fff;
-    font: 700 12px/24px -apple-system, BlinkMacSystemFont, sans-serif;
+    font: 700 12px/22px "Plus Jakarta Sans", sans-serif;
     text-align: center;
     border: 2px solid #fff;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3);
   }
   .map-pin-active {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     line-height: 24px;
     border-width: 3px;
-    box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.28), 0 2px 8px rgba(0,0,0,0.32);
+    box-shadow: 0 0 0 5px rgba(29, 78, 216, 0.24), 0 3px 10px rgba(15, 23, 42, 0.32);
   }
-  .map-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-top: 10px;
-    flex-wrap: wrap;
-  }
-  .map-stop-list {
-    margin-top: 10px;
-    max-height: 240px;
-    overflow-y: auto;
-    border-top: 1px solid #f0ede7;
-    padding-top: 8px;
+
+  .atlas-drawer {
+    flex: 0 1 44%;
+    min-height: 170px;
+    background: #fff;
+    border-top: 1px solid var(--line);
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    overflow: hidden;
   }
-  .map-stop-btn {
-    width: 100%;
-    text-align: left;
-    background: #faf9f6;
-    border: 1px solid #ece9e1;
-    border-radius: 8px;
-    padding: 6px 8px;
-    font: 12.5px/1.35 inherit;
-    color: var(--text);
-    cursor: pointer;
+  .atlas-drawer-head {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line-soft);
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
+    flex-wrap: wrap;
   }
-  .map-stop-btn:hover { background: #eef6f4; border-color: #b9e2da; }
-  .map-stop-num {
+  .atlas-status {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--slate);
+  }
+  .atlas-list {
+    overflow-y: auto;
+    padding: 8px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .route-item-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font: 13px/1.35 inherit;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .route-item-btn:hover { background: var(--mist); }
+  .route-item-btn.is-active { background: var(--blue-soft); border-color: #bfdbfe; }
+  .route-num {
     flex-shrink: 0;
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
     border-radius: 50%;
     color: #fff;
     font-size: 11px;
@@ -218,253 +375,416 @@
     align-items: center;
     justify-content: center;
   }
-  .map-stop-meta { color: var(--muted); font-size: 11px; }
-  .map-leg-row {
-    font-size: 11.5px;
-    color: var(--accent);
+  .route-sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .route-leg {
+    margin-left: 20px;
+    padding: 3px 0 3px 14px;
+    border-left: 2px dashed #cbd5e1;
+    font-size: 12px;
     font-weight: 600;
-    padding: 2px 0 2px 28px;
+    color: var(--blue);
+  }
+  .route-leg.same { color: var(--muted); font-weight: 500; }
+
+  /* ---- Editorial Owner Dossier (Zero Boxy SaaS Card Spam) ---- */
+  .share-strip {
+    background: var(--blue-soft);
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 24px;
+  }
+  .share-strip-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .share-strip-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .share-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .share-row input {
+    flex: 1;
+    min-width: 160px;
+    background: #fff;
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+  .share-url-preview {
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--slate);
+    word-break: break-all;
+  }
+  .share-url-preview a { color: var(--blue); font-weight: 600; text-decoration: none; }
+  .share-url-preview a:hover { text-decoration: underline; }
+
+  .ed-section {
+    padding-bottom: 26px;
+    margin-bottom: 26px;
+    border-bottom: 1px solid var(--line);
+  }
+  .ed-section:last-child { border-bottom: none; }
+
+  .ed-title-input {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid transparent;
+    padding: 2px 0 6px;
+    margin-bottom: 14px;
+    background: transparent;
+    font: 600 clamp(1.65rem, 2.8vw, 2.2rem)/1.15 "Fraunces", Georgia, serif;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .ed-title-input:hover { border-bottom-color: var(--line); }
+  .ed-title-input:focus { outline: none; border-bottom-color: var(--blue); }
+
+  .ed-section-head {
     display: flex;
     align-items: center;
-    gap: 5px;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 10px;
   }
-  .map-mobile-toggle { display: none; }
-  .auth-wrap { max-width: 440px; margin: 48px auto; padding: 0 16px; }
-  .auth-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 26px 24px;
-    box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+  .ed-section-head h2 {
+    margin: 0;
+    font: 600 1.15rem/1.3 "Fraunces", Georgia, serif;
+    color: var(--ink);
   }
-  .auth-card h1 { margin: 0 0 6px; font-size: 1.4em; color: var(--accent); }
-  .auth-sub { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .field label { font-size: 12.5px; font-weight: 600; color: var(--slate); }
+
+  input[type="text"], input[type="email"], input[type="password"], input[type="url"], textarea, select {
+    width: 100%;
+    font: inherit;
+    font-size: 14px;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+  }
+  textarea { resize: vertical; min-height: 76px; line-height: 1.55; }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  }
+
+  /* Functional amber-edge strip strictly for Private Owner Notes */
+  .private-strip {
+    background: var(--private-bg);
+    border-left: 3px solid var(--private-edge);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 14px;
+    margin: 14px 0 0;
+  }
+  .private-strip-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--private-ink);
+    margin-bottom: 6px;
+  }
+  .private-strip textarea, .private-strip input {
+    background: rgba(255, 255, 255, 0.85);
+    border-color: #fde68a;
+  }
+
+  .reminder-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+
+  .day-block {
+    padding-bottom: 28px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .day-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .day-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    color: #fff;
+    font: 700 13px/30px "Plus Jakarta Sans", sans-serif;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .day-title-input {
+    border: none !important;
+    border-bottom: 1px solid transparent !important;
+    border-radius: 0 !important;
+    padding: 4px 0 !important;
+    font: 600 1.2rem/1.25 "Fraunces", Georgia, serif !important;
+    color: var(--ink) !important;
+    box-shadow: none !important;
+  }
+  .day-title-input:hover { border-bottom-color: var(--line) !important; }
+  .day-title-input:focus { border-bottom-color: var(--blue) !important; }
+
+  .stop-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .stop-item {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    background: var(--mist);
+  }
+  .stop-top {
+    display: grid;
+    grid-template-columns: 112px 110px 1fr auto;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+  .stop-controls { display: flex; gap: 4px; }
+  .stop-map-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    align-items: center;
+  }
+  .stop-map-row input { font-size: 13px; }
+  .stop-actions { display: flex; gap: 8px; margin-top: 12px; }
+
+  /* ---- Auth & Setup Screens (Clean, Grounded, Zero Clutter) ---- */
+  .auth-shell {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: var(--mist);
+  }
+  .auth-box {
+    width: 100%;
+    max-width: 420px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 32px 28px;
+  }
+  .auth-box h1 {
+    margin: 0 0 8px;
+    font: 600 1.75rem/1.15 "Fraunces", Georgia, serif;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .auth-sub { margin: 0 0 22px; color: var(--slate); font-size: 14px; }
   .err-msg {
     background: #fef2f2;
     border: 1px solid #fecaca;
     color: #991b1b;
-    padding: 9px 11px;
+    padding: 10px 12px;
     border-radius: 8px;
     font-size: 13px;
-    margin-bottom: 12px;
-  }
-
-  .trip-bar {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 14px;
-    margin-bottom: 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .trip-bar label { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
-  .trip-bar select { flex: 1; min-width: 210px; font-weight: 600; }
-
-  .share-card {
-    background: var(--accent-soft);
-    border: 1px solid #b9e2da;
-    border-radius: 12px;
-    padding: 14px 16px;
     margin-bottom: 14px;
   }
-  .share-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-  .share-title { font-size: 13px; font-weight: 700; color: var(--accent); }
-  .share-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .share-row input { flex: 1; min-width: 170px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
-  .share-url-preview {
-    margin-top: 8px;
-    font-size: 12px;
-    color: #115e59;
-    word-break: break-all;
-  }
 
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 18px 20px;
-    margin-bottom: 14px;
-  }
-  .card h2 { margin: 0 0 12px; font-size: 1.08em; color: var(--accent); }
-
-  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-  .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
-  input[type="text"], input[type="email"], input[type="password"], input[type="url"], textarea, select {
-    width: 100%;
-    font: inherit;
-    padding: 8px 10px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: #fff;
-    color: var(--text);
-  }
-  textarea { resize: vertical; min-height: 68px; }
-  input:focus, textarea:focus, select:focus {
-    outline: 2px solid rgba(15, 118, 110, 0.25);
-    border-color: var(--accent);
-  }
-
-  .private-box {
-    background: var(--private-bg);
-    border: 1px solid var(--private-border);
-    border-radius: 12px;
-    padding: 14px 16px;
-    margin-bottom: 14px;
-  }
-  .private-label { display: inline-block; font-size: 12px; font-weight: 700; color: var(--private-text); margin-bottom: 6px; }
-  .private-box textarea { background: #fffdf5; border-color: #ecd17b; }
-
-  .reminder-row { display: flex; gap: 6px; margin-bottom: 8px; }
-  .day-header { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
-  .day-header input { font-weight: 700; font-size: 1.05em; }
-
-  .stop-row {
-    border: 1px solid #ece9e1;
-    border-radius: 10px;
-    padding: 10px;
-    margin-bottom: 8px;
-    background: #fcfbf8;
-  }
-  .stop-top {
-    display: grid;
-    grid-template-columns: 120px 120px 1fr auto;
-    gap: 6px;
-    margin-bottom: 6px;
-    align-items: center;
-  }
-  .stop-controls { display: flex; gap: 4px; }
-  .stop-map-row { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
-  .stop-map-row input { font-size: 13px; }
-  .row-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; flex-wrap: wrap; gap: 8px; }
-
-  /* Read-Only View & Client Share View */
-  .preview-banner {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--accent-soft);
-    color: var(--accent);
-    padding: 10px 14px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 14px;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
+  /* ---- Client Read-Only Dossier (Mirrors Exported HTML) ---- */
+  .client-wrap { max-width: 740px; margin: 0 auto; padding: 24px 20px 68px; }
   .client-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 14px;
+    gap: 12px;
+    padding-bottom: 16px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--line);
     flex-wrap: wrap;
   }
-  .badge { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; }
-  .ro-header { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 16px; }
-  .ro-header h1 { margin: 0 0 10px; font-size: 1.65em; line-height: 1.25; }
-  .ro-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); font-size: 0.95em; }
-  .ro-logistics { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.95em; }
-  .ro-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; margin-bottom: 14px; }
-  .ro-card h2 { margin: 0 0 8px; font-size: 1.2em; color: var(--accent); }
-  .ro-reminders ul { margin: 8px 0 0; padding-left: 20px; }
-  .ro-reminders li { margin: 6px 0; }
-  .ro-day-note { margin: 0 0 14px; color: var(--muted); font-size: 0.95em; }
-  .ro-items { display: flex; flex-direction: column; gap: 12px; }
-  .ro-item { display: grid; grid-template-columns: 115px 1fr; gap: 12px; padding-top: 12px; border-top: 1px solid #f0ede7; }
-  .ro-item:first-child { border-top: none; padding-top: 0; }
-  .ro-time { font-weight: 600; color: var(--muted); font-size: 0.9em; padding-top: 2px; }
-  .ro-item-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .ro-item-title { font-weight: 600; font-size: 1.02em; }
-  .ro-item-note { margin: 4px 0 0; color: #424a53; font-size: 0.95em; }
-  .tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #eef2f6; color: #334155; }
+  .client-badge { font-size: 13px; font-weight: 600; color: var(--slate); }
+
+  .preview-notice {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: var(--mist);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--slate);
+    flex-wrap: wrap;
+  }
+
+  .ro-masthead { margin-bottom: 34px; }
+  .ro-masthead h1 {
+    margin: 0 0 18px;
+    font: 600 clamp(1.9rem, 4vw, 2.55rem)/1.12 "Fraunces", Georgia, serif;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .ro-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px 28px;
+    margin: 0 0 18px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .ro-facts dt { font-size: 12.5px; font-weight: 600; color: var(--slate); margin: 0 0 3px; }
+  .ro-facts dd { margin: 0; font-weight: 600; color: var(--ink); }
+  .ro-logistics { background: var(--mist); border-radius: 10px; padding: 14px 16px; }
+  .ro-logistics-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--slate); margin-bottom: 4px; }
+  .ro-logistics p { margin: 0; color: var(--ink); font-size: 0.95em; }
+
+  .ro-section { margin-bottom: 34px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .ro-reminders h2 { margin: 0 0 12px; font: 600 1.3em/1.25 "Fraunces", Georgia, serif; }
+  .ro-reminders ul { margin: 0; padding-left: 20px; color: #334155; }
+  .ro-reminders li { margin: 8px 0; }
+
+  .ro-day-head {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 14px;
+    align-items: baseline;
+    margin-bottom: 18px;
+  }
+  .ro-day-index { font: 600 1.35em/1 "Fraunces", Georgia, serif; color: var(--blue); }
+  .ro-day-head h2 { margin: 0; font: 600 1.35em/1.25 "Fraunces", Georgia, serif; letter-spacing: -0.015em; }
+  .ro-day-note { margin: 6px 0 0; color: var(--slate); font-size: 0.95em; }
+
+  .ro-timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .ro-stop {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 18px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line-soft);
+  }
+  .ro-stop:first-child { border-top: none; padding-top: 0; }
+  .ro-time { font-weight: 600; color: var(--slate); font-size: 0.9em; padding-top: 2px; }
+  .ro-stop-head { display: flex; align-items: baseline; gap: 8px 10px; flex-wrap: wrap; }
+  .ro-stop-title { font-weight: 700; font-size: 1.03em; color: var(--ink); }
+  .ro-stop-note { margin: 5px 0 0; color: #334155; font-size: 0.95em; max-width: 65ch; }
+
+  .tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--mist); color: var(--slate); }
   .tag-food { background: #fef3c7; color: #92400e; }
-  .tag-sight { background: #e0f2fe; color: #075985; }
-  .tag-transport { background: #ede9fe; color: #5b21b6; }
+  .tag-sight { background: #e0f2fe; color: #0369a1; }
+  .tag-transport { background: #ede9fe; color: #6d28d9; }
   .tag-hotel { background: #ffedd5; color: #9a3412; }
-  .tag-rest { background: #dcfce7; color: #166534; }
-  .tag-shopping { background: #fce7f3; color: #9d174d; }
-  .tag-tip { background: #f3f4f6; color: #374151; }
+  .tag-rest { background: #dcfce7; color: #15803d; }
+  .tag-shopping { background: #fce7f3; color: #be185d; }
+
   .map-link {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
-    font-size: 12px;
+    gap: 4px;
+    font-size: 12.5px;
     font-weight: 600;
-    color: #0f766e;
-    background: #e6f4f1;
-    padding: 2px 9px;
-    border-radius: 999px;
+    color: var(--blue);
+    background: var(--blue-soft);
+    padding: 3px 10px;
+    border-radius: 6px;
     text-decoration: none;
   }
-  .map-link:hover { background: #ccebe4; text-decoration: underline; }
+  .map-link:hover { background: #dbeafe; text-decoration: underline; }
 
+  .mobile-map-btn { display: none; }
   .hidden { display: none !important; }
   #printView { display: none; }
 
-  @media (max-width: 1040px) {
-    .owner-layout { grid-template-columns: minmax(0, 1fr); }
-    .map-sidebar { position: static; order: -1; }
-    .map-sidebar.mobile-collapsed { display: none; }
-    .map-mobile-toggle { display: inline-flex; }
+  /* ---- Responsive Mobile (Full-Screen Map Toggle on Phone) ---- */
+  @media (max-width: 1024px) {
+    .topbar { padding: 0 12px; height: auto; min-height: var(--topbar-h); padding-top: 8px; padding-bottom: 8px; flex-wrap: wrap; }
+    .brand { display: none; }
+    .trip-picker select { max-width: 190px; }
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .dossier-pane { padding: 20px 16px 80px; }
+    .atlas-pane {
+      position: fixed;
+      inset: var(--topbar-h) 0 0 0;
+      height: calc(100vh - var(--topbar-h));
+      border-left: none;
+      z-index: 25;
+    }
+    .atlas-pane.mobile-hidden { display: none; }
+    .mobile-map-btn { display: inline-flex; }
   }
-  @media (max-width: 680px) {
+
+  @media (max-width: 640px) {
     .field-grid { grid-template-columns: 1fr; }
     .stop-top { grid-template-columns: 1fr 1fr; }
     .stop-top input.stop-title { grid-column: 1 / -1; }
-    .ro-item { grid-template-columns: 1fr; gap: 4px; }
+    .ro-day-head { grid-template-columns: 1fr; gap: 4px; }
+    .ro-stop { grid-template-columns: 1fr; gap: 4px; }
+    .status-pill { display: none; }
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto !important; transition: none !important; }
+  }
+
   @media print {
     body { background: #fff; padding: 0; }
-    .topbar, .client-bar, #authScreen, #setupScreen, #tripBar, #shareCard, #mapSidebar, #editorView, #previewView { display: none !important; }
-    #printView { display: block !important; max-width: 100%; margin: 0; padding: 0; }
-    .ro-card, .ro-header { break-inside: avoid; border-color: #d0d7de; }
+    .topbar, .client-bar, #authScreen, #setupScreen, #ownerApp, #clientScreen { display: none !important; }
+    #printView { display: block !important; max-width: 100%; padding: 0; }
+    .ro-section { break-inside: avoid; }
   }
 </style>
 </head>
 <body>
 
-<!-- 1. Client Shared Read-Only View (?trip=slug — ZERO login required) -->
-<main id="clientScreen" class="wrap hidden">
+<!-- 1. Client Shared Read-Only View (?trip=slug — No login required) -->
+<main id="clientScreen" class="client-wrap hidden">
   <div class="client-bar">
-    <span class="badge">Read-Only Itinerary</span>
-    <div class="toolbar-actions">
-      <button id="btnClientTextSize" class="btn" type="button">A / A+ Text Size</button>
-      <button id="btnClientPrint" class="btn" type="button">Print / PDF</button>
+    <span class="client-badge">Read-Only Itinerary</span>
+    <div style="display:flex;gap:8px">
+      <button id="btnClientTextSize" class="btn btn-sm" type="button">A / A+ Text size</button>
+      <button id="btnClientPrint" class="btn btn-sm" type="button">Print / PDF</button>
     </div>
   </div>
   <div id="clientBody"></div>
 </main>
 
-<!-- 2. Supabase Cloud Setup Screen (shown if URL/Key not configured yet) -->
-<section id="setupScreen" class="auth-wrap hidden">
-  <div class="auth-card">
+<!-- 2. Supabase Cloud Setup Screen -->
+<section id="setupScreen" class="auth-shell hidden">
+  <div class="auth-box">
     <h1>Connect Cloud Sync</h1>
-    <p class="auth-sub">Paste your existing Supabase Project URL and Publishable/Anon Key (same as Wanderer Production). Your friends &amp; clients will NOT need to log in.</p>
+    <p class="auth-sub">Enter your Supabase Project URL and Publishable Key. Friends and clients view shared links without signing in.</p>
     <div id="setupErr" class="err-msg hidden"></div>
     <form id="setupForm">
       <div class="field">
-        <label for="sbUrl">Supabase Project URL</label>
+        <label for="sbUrl">Project URL</label>
         <input id="sbUrl" type="url" required placeholder="https://xxxxx.supabase.co">
       </div>
       <div class="field">
-        <label for="sbKey">Supabase Publishable / Anon Key</label>
-        <input id="sbKey" type="text" required placeholder="sb_publishable_... or eyJ...">
+        <label for="sbKey">Publishable key</label>
+        <input id="sbKey" type="text" required placeholder="sb_publishable_...">
       </div>
-      <button class="btn btn-primary btn-block" type="submit">Connect &amp; Continue</button>
+      <button class="btn btn-primary btn-block" type="submit">Connect</button>
     </form>
   </div>
 </section>
 
-<!-- 3. Owner Login Screen (same Email + Password as Wanderer Production) -->
-<section id="authScreen" class="auth-wrap hidden">
-  <div class="auth-card">
+<!-- 3. Owner Login Screen -->
+<section id="authScreen" class="auth-shell hidden">
+  <div class="auth-box">
     <h1>Travel Planner</h1>
-    <p class="auth-sub">Owner sign in (phone or laptop). Friends &amp; clients open shared trip links with no login.</p>
+    <p class="auth-sub">Sign in to manage your trips, private notes, and route maps.</p>
     <div id="authErr" class="err-msg hidden"></div>
     <form id="loginForm">
       <div class="field">
@@ -475,79 +795,96 @@
         <label for="loginPassword">Password</label>
         <input id="loginPassword" type="password" required autocomplete="current-password">
       </div>
-      <button id="btnLoginSubmit" class="btn btn-primary btn-block" type="submit">Sign In</button>
+      <button id="btnLoginSubmit" class="btn btn-primary btn-block" type="submit">Sign in</button>
     </form>
-    <button id="btnReconfig" class="btn btn-sm btn-block" type="button" style="margin-top:10px">Change Supabase URL / Key</button>
+    <button id="btnReconfig" class="btn btn-ghost btn-block" type="button" style="margin-top:8px">Change Supabase connection</button>
   </div>
 </section>
 
-<!-- 4. Owner App (shown ONLY after sign-in, or locally via file://) -->
+<!-- 4. Owner Workspace (Split Editorial Dossier + Full-Height Atlas) -->
 <div id="ownerApp" class="hidden">
-  <div class="topbar">
-    <div class="topbar-inner">
-      <div class="mode-switch" role="tablist" aria-label="View mode">
-        <button id="tabEdit" class="active" type="button">Edit (Owner)</button>
-        <button id="tabPreview" type="button">Client Preview</button>
-      </div>
-      <div class="toolbar-actions">
-        <button id="btnSyncSave" class="btn btn-primary hidden" type="button">Save Cloud</button>
-        <button id="btnExportHtml" class="btn" type="button">Export HTML</button>
-        <button id="btnPrint" class="btn" type="button">Print / PDF</button>
-        <button id="btnSaveJson" class="btn" type="button">Backup JSON</button>
-        <button id="btnLoadJson" class="btn" type="button">Import JSON</button>
-        <button id="btnSignOut" class="btn btn-danger hidden" type="button">Sign Out</button>
-        <span id="saveStatus" class="status">Ready</span>
-        <input id="fileInput" type="file" accept=".json,application/json" class="hidden">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">Atlas</span>
+      <div id="tripPicker" class="trip-picker">
+        <select id="tripSelect" aria-label="Switch trip"></select>
+        <button id="btnNewTrip" class="btn btn-sm" type="button">New trip</button>
       </div>
     </div>
-  </div>
 
-  <main class="wrap wrap-owner">
-    <div id="tripBar" class="trip-bar">
-      <label for="tripSelect">My Trips (<span id="tripCount">1</span>)</label>
-      <select id="tripSelect" aria-label="Select trip"></select>
-      <button id="btnToggleMap" class="btn btn-sm map-mobile-toggle" type="button">🗺 Route Map</button>
-      <button id="btnNewTrip" class="btn btn-sm" type="button">+ New Trip</button>
-      <button id="btnDupTrip" class="btn btn-sm" type="button">Duplicate</button>
-      <button id="btnDelTrip" class="btn btn-sm btn-danger" type="button">Delete Trip</button>
-    </div>
-
-    <div id="shareCard" class="share-card hidden">
-      <div class="share-head">
-        <span class="share-title">Client Read-Only Link (No Login Needed)</span>
-        <span id="shareState" class="status"></span>
+    <div class="topbar-right">
+      <div class="segmented" role="tablist" aria-label="View mode">
+        <button id="tabEdit" class="active" type="button">Edit</button>
+        <button id="tabPreview" type="button">Client view</button>
       </div>
-      <div class="share-row">
-        <input id="shareSlugInput" type="text" placeholder="guangzhou-jan-2027" aria-label="Share link slug">
-        <button id="btnPublish" class="btn btn-primary btn-sm" type="button">Save &amp; Publish Link</button>
-        <button id="btnCopyLink" class="btn btn-sm" type="button">Copy Link</button>
-        <button id="btnUnpublish" class="btn btn-sm btn-danger" type="button">Unpublish</button>
-      </div>
-      <div id="shareUrlPreview" class="share-url-preview"></div>
-    </div>
+      <button id="btnToggleMap" class="btn btn-sm mobile-map-btn" type="button">Map</button>
+      <button id="btnSyncSave" class="btn btn-primary btn-sm hidden" type="button">Save</button>
+      <span id="saveStatus" class="status-pill">Saved</span>
 
-    <div id="ownerLayout" class="owner-layout">
-      <div>
-        <div id="editorView"></div>
-        <div id="previewView" class="hidden"></div>
-      </div>
-
-      <!-- Owner-only Route Map Sidebar (never shown to clients or printed) -->
-      <aside id="mapSidebar" class="map-sidebar mobile-collapsed" aria-label="Trip route map">
-        <div class="map-head">
-          <span class="map-title">🌍 World &amp; Route Map (Owner Only)</span>
-          <button id="btnLocatePins" class="btn btn-sm" type="button" title="Find map pins for stops without coordinates">Locate Pins</button>
+      <details id="moreMenu" class="menu-wrap">
+        <summary aria-label="More actions">More</summary>
+        <div class="menu-panel">
+          <button id="btnDupTrip" type="button">Duplicate current trip</button>
+          <button id="btnExportHtml" type="button">Export read-only HTML</button>
+          <button id="btnPrint" type="button">Print / Save PDF</button>
+          <div class="menu-sep"></div>
+          <button id="btnSaveJson" type="button">Backup all trips (JSON)</button>
+          <button id="btnLoadJson" type="button">Import trip JSON</button>
+          <div class="menu-sep"></div>
+          <button id="btnDelTrip" class="danger" type="button">Delete current trip</button>
+          <button id="btnSignOut" class="danger hidden" type="button">Sign out</button>
         </div>
-        <div id="mapDayPills" class="map-day-pills"></div>
+      </details>
+      <input id="fileInput" type="file" accept=".json,application/json" class="hidden">
+    </div>
+  </header>
+
+  <div id="workspace" class="workspace">
+    <main class="dossier-pane">
+      <div id="shareCard" class="share-strip hidden">
+        <div class="share-strip-top">
+          <span class="share-strip-title">Share read-only link (no login needed)</span>
+          <span id="shareState" class="status-pill" style="display:inline"></span>
+        </div>
+        <div class="share-row">
+          <input id="shareSlugInput" type="text" placeholder="guangzhou-jan-2027" aria-label="Share link name">
+          <button id="btnPublish" class="btn btn-accent btn-sm" type="button">Publish</button>
+          <button id="btnCopyLink" class="btn btn-sm" type="button">Copy link</button>
+          <button id="btnUnpublish" class="btn btn-sm btn-danger" type="button">Unpublish</button>
+        </div>
+        <div id="shareUrlPreview" class="share-url-preview"></div>
+      </div>
+
+      <div id="editorView"></div>
+      <div id="previewView" class="hidden"></div>
+    </main>
+
+    <!-- Owner-Only Full-Height Atlas Pane -->
+    <aside id="mapSidebar" class="atlas-pane mobile-hidden" aria-label="World and trip route map">
+      <div class="atlas-bar">
+        <div class="atlas-bar-top">
+          <span class="atlas-heading">World &amp; route map</span>
+          <div style="display:flex;gap:6px">
+            <button id="btnLocatePins" class="btn btn-sm" type="button">Locate pins</button>
+            <button id="btnCloseMobileMap" class="btn btn-sm mobile-map-btn" type="button">Done</button>
+          </div>
+        </div>
+        <div id="mapDayPills" class="atlas-pills"></div>
+      </div>
+
+      <div class="atlas-map-wrap">
         <div id="routeMap"></div>
-        <div class="map-footer">
-          <span id="mapStatus" class="status" style="margin-left:0"></span>
-          <a id="btnOpenGmapsRoute" class="btn btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer">Google Maps Route ↗</a>
+      </div>
+
+      <div class="atlas-drawer">
+        <div class="atlas-drawer-head">
+          <span id="mapStatus" class="atlas-status"></span>
+          <a id="btnOpenGmapsRoute" class="btn btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer">Google Maps route</a>
         </div>
-        <div id="mapStopList" class="map-stop-list"></div>
-      </aside>
-    </div>
-  </main>
+        <div id="mapStopList" class="atlas-list"></div>
+      </div>
+    </aside>
+  </div>
 </div>
 
 <div id="printView"></div>
@@ -577,14 +914,13 @@
   var setupScreen = document.getElementById('setupScreen');
   var authScreen = document.getElementById('authScreen');
   var ownerApp = document.getElementById('ownerApp');
-  var tripBar = document.getElementById('tripBar');
+  var workspace = document.getElementById('workspace');
+  var tripPicker = document.getElementById('tripPicker');
+  var tripSelect = document.getElementById('tripSelect');
   var shareCard = document.getElementById('shareCard');
   var shareSlugInput = document.getElementById('shareSlugInput');
   var shareUrlPreview = document.getElementById('shareUrlPreview');
   var shareState = document.getElementById('shareState');
-  var tripSelect = document.getElementById('tripSelect');
-  var tripCount = document.getElementById('tripCount');
-  var ownerLayout = document.getElementById('ownerLayout');
   var mapSidebar = document.getElementById('mapSidebar');
   var mapDayPills = document.getElementById('mapDayPills');
   var mapStopList = document.getElementById('mapStopList');
@@ -599,14 +935,17 @@
   var fileInput = document.getElementById('fileInput');
   var btnSyncSave = document.getElementById('btnSyncSave');
   var btnSignOut = document.getElementById('btnSignOut');
+  var moreMenu = document.getElementById('moreMenu');
 
-  var DAY_COLORS = ['#0f766e', '#2563eb', '#7c3aed', '#d97706', '#e11d48', '#0891b2', '#4f46e5'];
+  var DAY_COLORS = ['#1d4ed8', '#0f766e', '#7c3aed', '#b45309', '#be123c', '#0369a1', '#4338ca'];
   var routeMap = null;
   var routeLayerGroup = null;
-  var mapFilterDay = 'world'; // 'world', 'all', or 0-based day index
+  var mapFilterDay = 'world';
   var markerLookup = {};
   var osrmCache = {};
   var routeRenderSeq = 0;
+
+  function closeMenu() { moreMenu.removeAttribute('open'); }
 
   function getSbConfig() {
     var baked = window.TRAVEL_SUPABASE || {};
@@ -646,7 +985,7 @@
     }
   }
 
-  // ---------- 1. CLIENT SHARED READ-ONLY MODE (?trip=slug) ----------
+  // ---------- 1. CLIENT READ-ONLY VIEW (?trip=slug) ----------
   async function bootClientView(slug) {
     showOnly(clientScreen);
     document.getElementById('btnClientTextSize').onclick = function () {
@@ -654,22 +993,20 @@
     };
     document.getElementById('btnClientPrint').onclick = function () { window.print(); };
 
-    clientBody.innerHTML = '<div class="ro-card"><p>Loading itinerary…</p></div>';
+    clientBody.innerHTML = '<p style="color:var(--slate)">Loading itinerary…</p>';
     if (!initSupabase()) {
-      clientBody.innerHTML =
-        '<div class="ro-card"><h2>Setup Needed</h2><p>Cloud connection is not configured in <code>supabase-config.js</code> yet. Ask the trip owner to finish setup.</p></div>';
+      clientBody.innerHTML = '<p>This travel app is not connected to cloud storage yet. Ask the organizer to finish setup.</p>';
       return;
     }
 
     var res = await sb.rpc('get_shared_trip', { p_slug: slug });
     if (res.error || !res.data) {
-      clientBody.innerHTML =
-        '<div class="ro-card"><h2>Trip Not Found</h2><p>This itinerary link is not published or has been removed. Please check with the organizer.</p></div>';
+      clientBody.innerHTML = '<h2>Itinerary not found</h2><p style="color:var(--slate)">This link is not published or has been removed. Check with your trip organizer for the latest link.</p>';
       return;
     }
 
     var html = App.renderReadOnlyBody(res.data);
-    document.title = (res.data.title || 'Itinerary') + ' — Read-Only';
+    document.title = (res.data.title || 'Itinerary');
     clientBody.innerHTML = html;
     printView.innerHTML = html;
   }
@@ -696,21 +1033,19 @@
       .maybeSingle();
 
     if (res.error) {
-      saveStatus.textContent = 'Sync error: ' + res.error.message;
+      saveStatus.textContent = 'Sync error';
       return loadLocalStore();
     }
     if (res.data && res.data.data) {
       var check = App.validateStore(res.data.data);
       if (check.ok && check.kind === 'store') {
         try { localStorage.setItem(App.STORAGE_KEY, JSON.stringify(check.store)); } catch (e) {}
-        saveStatus.textContent = 'Synced';
+        saveStatus.textContent = 'Saved';
         return check.store;
       }
     }
-    // First cloud login: start from local store if any, else default
-    var initial = loadLocalStore();
-    saveStatus.textContent = 'Connected (tap Save Cloud)';
-    return initial;
+    saveStatus.textContent = 'Connected';
+    return loadLocalStore();
   }
 
   async function saveToCloud() {
@@ -721,10 +1056,10 @@
       { onConflict: 'owner_id' }
     );
     if (res.error) {
-      saveStatus.textContent = 'Save error: ' + res.error.message;
+      saveStatus.textContent = 'Save failed';
       return false;
     }
-    saveStatus.textContent = 'Saved to cloud';
+    saveStatus.textContent = 'Saved';
     return true;
   }
 
@@ -738,7 +1073,7 @@
     if (!sb || !currentUser) return;
     var slug = App.slugify(shareSlugInput.value || trip.shareSlug || trip.title);
     if (!slug) {
-      alert('Enter a short link name first (e.g. guangzhou-jan-2027).');
+      alert('Enter a link name first (for example: guangzhou-jan-2027).');
       return;
     }
     trip.shareSlug = slug;
@@ -748,31 +1083,30 @@
     shareState.textContent = 'Publishing…';
     var saved = await saveToCloud();
     if (!saved) {
-      shareState.textContent = 'Cloud save failed';
+      shareState.textContent = 'Save failed';
       return;
     }
 
-    var publicPayload = App.sanitizeForClient(trip);
     var res = await sb.from('travel_shared').upsert(
-      { slug: slug, owner_id: currentUser.id, data: publicPayload, updated_at: new Date().toISOString() },
+      { slug: slug, owner_id: currentUser.id, data: App.sanitizeForClient(trip), updated_at: new Date().toISOString() },
       { onConflict: 'slug' }
     );
     if (res.error) {
-      shareState.textContent = 'Publish error: ' + res.error.message;
+      shareState.textContent = 'Publish failed';
       return;
     }
-    shareState.textContent = 'Live! Ready to share';
+    shareState.textContent = 'Published';
   }
 
   async function unpublishActiveTrip() {
     if (!sb || !currentUser) return;
     var slug = App.slugify(shareSlugInput.value || trip.shareSlug);
     if (!slug) return;
-    if (!confirm('Remove public link for "' + slug + '"? Clients will no longer be able to open it.')) return;
+    if (!confirm('Remove public link "' + slug + '"?')) return;
     shareState.textContent = 'Removing…';
     var res = await sb.from('travel_shared').delete().eq('slug', slug).eq('owner_id', currentUser.id);
     if (res.error) {
-      shareState.textContent = 'Error: ' + res.error.message;
+      shareState.textContent = 'Remove failed';
       return;
     }
     shareState.textContent = 'Unpublished';
@@ -781,20 +1115,15 @@
   function updateSharePreview() {
     var slug = App.slugify(shareSlugInput.value || trip.shareSlug || trip.title);
     var url = App.buildShareUrl(window.location.href, slug);
-    var cfg = getSbConfig();
-    var warning = cfg && !cfg.baked
-      ? ' (Note: bake your Supabase URL & Key into supabase-config.js once so client phones can open this link.)'
-      : '';
     shareUrlPreview.innerHTML = url
-      ? 'Link: <a href="' + App.esc(url) + '" target="_blank" rel="noopener noreferrer">' + App.esc(url) + '</a>' + App.esc(warning)
-      : 'Type a link name like guangzhou-jan-2027';
+      ? '<a href="' + App.esc(url) + '" target="_blank" rel="noopener noreferrer">' + App.esc(url) + '</a>'
+      : 'Choose a short link name like guangzhou-jan-2027';
   }
 
-  // ---------- 3. OWNER EDITOR RENDERING ----------
+  // ---------- 3. OWNER DOSSIER & MODE SWITCH ----------
   function renderTripBar() {
-    tripCount.textContent = String(store.trips.length);
     tripSelect.innerHTML = store.trips.map(function (t) {
-      var label = (t.title || 'Untitled Trip') + (t.dates ? ' — ' + t.dates : '');
+      var label = t.title || 'Untitled trip';
       return '<option value="' + App.esc(t.id) + '"' + (t.id === store.activeId ? ' selected' : '') + '>' + App.esc(label) + '</option>';
     }).join('');
     shareSlugInput.value = trip.shareSlug || App.slugify(trip.title);
@@ -829,10 +1158,10 @@
     mode = next;
     tabEdit.classList.toggle('active', mode === 'edit');
     tabPreview.classList.toggle('active', mode === 'preview');
-    tripBar.classList.toggle('hidden', mode !== 'edit');
+    tripPicker.classList.toggle('hidden', mode !== 'edit');
     shareCard.classList.toggle('hidden', mode !== 'edit' || !currentUser);
     mapSidebar.classList.toggle('hidden', mode !== 'edit');
-    ownerLayout.classList.toggle('single-col', mode !== 'edit');
+    workspace.classList.toggle('preview-only', mode !== 'edit');
     editorView.classList.toggle('hidden', mode !== 'edit');
     previewView.classList.toggle('hidden', mode !== 'preview');
     if (mode === 'preview') {
@@ -843,7 +1172,19 @@
     }
   }
 
-  // ---------- OWNER-ONLY WORLD & ROUTE MAP SIDEBAR ----------
+  function renderPreview() {
+    previewView.innerHTML =
+      '<div class="preview-notice">' +
+      '<span>Client preview — private notes, editing controls, and your map are hidden.</span>' +
+      '<button type="button" class="btn btn-sm" id="btnTextSize">A / A+ Text size</button>' +
+      '</div>' +
+      App.renderReadOnlyBody(trip);
+    document.getElementById('btnTextSize').onclick = function () {
+      document.body.classList.toggle('large-text');
+    };
+  }
+
+  // ---------- 4. OWNER-ONLY WORLD & ROUTE ATLAS ----------
   function ensureRouteMap() {
     if (routeMap || !window.L) return routeMap;
     routeMap = window.L.map('routeMap', { zoomControl: true, minZoom: 2, worldCopyJump: true }).setView([20, 108], 3);
@@ -860,7 +1201,6 @@
     var listHtml = [];
     var mappedTrips = 0;
 
-    // Show Home / Origin pin (default Kuala Lumpur KUL) and flight paths to every trip
     var homeOrigin = (trip && trip.origin && App.validCoord(trip.origin.lat, trip.origin.lng))
       ? trip.origin
       : App.DEFAULT_ORIGIN;
@@ -869,13 +1209,13 @@
       tripBounds.push(homeLl);
       var homeIcon = window.L.divIcon({
         className: '',
-        html: '<div class="map-pin" style="background:#1e293b">✈</div>',
+        html: '<div class="map-pin" style="background:#0f172a">✈</div>',
         iconSize: [26, 26],
         iconAnchor: [13, 13],
         popupAnchor: [0, -13]
       });
       window.L.marker(homeLl, { icon: homeIcon })
-        .bindPopup('<strong>Origin / Departure</strong><br>' + App.esc(homeOrigin.name))
+        .bindPopup('<strong>Departure</strong><br>' + App.esc(homeOrigin.name))
         .addTo(routeLayerGroup);
     }
 
@@ -893,7 +1233,6 @@
         mappedTrips += 1;
         tripBounds.push(summary.center);
 
-        // Draw flight path from Origin (e.g. KUL) to this trip destination
         if (tripOrigin && flightLeg && flightLeg.km > 0) {
           window.L.polyline([[tripOrigin.lat, tripOrigin.lng], summary.center], {
             color: color,
@@ -904,7 +1243,7 @@
         }
 
         var pinClass = isActive ? 'map-pin map-pin-active' : 'map-pin';
-        var size = isActive ? 28 : 24;
+        var size = isActive ? 30 : 26;
         var icon = window.L.divIcon({
           className: '',
           html: '<div class="' + pinClass + '" style="background:' + color + '">' + (tIdx + 1) + '</div>',
@@ -913,44 +1252,37 @@
           popupAnchor: [0, -14]
         });
         var popupHtml =
-          '<strong>' + App.esc(t.title || 'Untitled Trip') + '</strong>' +
+          '<strong>' + App.esc(t.title || 'Untitled trip') + '</strong>' +
           (t.dates ? '<br><small>' + App.esc(t.dates) + '</small>' : '') +
-          (flightLeg && flightLeg.km > 0 ? '<br><small style="color:#0f766e;font-weight:600">' + App.esc(flightLeg.label) + '</small>' : '') +
-          '<br><small>' + summary.count + ' pinned stop(s)</small>' +
+          (flightLeg && flightLeg.km > 0 ? '<br><small style="color:#1d4ed8;font-weight:600">' + App.esc(flightLeg.label) + '</small>' : '') +
           (isActive
-            ? '<br><small style="color:#0f766e;font-weight:600">Currently open</small>'
-            : '<br><button type="button" class="btn btn-sm" style="margin-top:6px" data-open-trip="' + App.esc(t.id) + '">Open This Trip →</button>');
+            ? '<br><small style="color:#1d4ed8;font-weight:600">Open in editor</small>'
+            : '<br><button type="button" class="btn btn-sm" style="margin-top:6px" data-open-trip="' + App.esc(t.id) + '">Open trip</button>');
         var marker = window.L.marker(summary.center, { icon: icon }).bindPopup(popupHtml);
         marker.addTo(routeLayerGroup);
         markerLookup[key] = marker;
       }
 
       listHtml.push(
-        '<button type="button" class="map-stop-btn" data-world-trip="' + App.esc(t.id) + '"' +
-          (isActive ? ' style="background:#e6f4f1;border-color:#0f766e"' : '') + '>' +
-          '<span class="map-stop-num" style="background:' + (summary.center ? color : '#94a3b8') + '">' + (tIdx + 1) + '</span>' +
-          '<span><strong>' + App.esc(t.title || 'Untitled Trip') + '</strong>' +
-          '<div class="map-stop-meta">' +
-            (t.dates ? App.esc(t.dates) + ' · ' : '') +
+        '<button type="button" class="route-item-btn' + (isActive ? ' is-active' : '') + '" data-world-trip="' + App.esc(t.id) + '">' +
+          '<span class="route-num" style="background:' + (summary.center ? color : '#94a3b8') + '">' + (tIdx + 1) + '</span>' +
+          '<span><strong>' + App.esc(t.title || 'Untitled trip') + '</strong>' +
+          '<div class="route-sub">' +
             (flightLeg && flightLeg.km > 0
               ? App.esc(flightLeg.label)
-              : (summary.center ? summary.count + ' pin(s)' : 'No pins yet — tap Locate Pins')) +
+              : (summary.center ? summary.count + ' pinned stops' : 'No pins yet — tap Locate pins')) +
           '</div></span>' +
         '</button>'
       );
     });
 
-    if (tripBounds.length === 0) {
-      map.setView([20, 108], 2);
-    } else if (tripBounds.length === 1) {
-      map.setView(tripBounds[0], 4);
-    } else {
-      map.fitBounds(tripBounds, { padding: [36, 36], maxZoom: 6 });
-    }
-    setTimeout(function () { if (routeMap) routeMap.invalidateSize(); }, 80);
+    if (tripBounds.length === 0) map.setView([20, 108], 2);
+    else if (tripBounds.length === 1) map.setView(tripBounds[0], 4);
+    else map.fitBounds(tripBounds, { padding: [40, 40], maxZoom: 6 });
+    setTimeout(function () { if (routeMap) routeMap.invalidateSize(); }, 90);
 
-    mapStatus.textContent = mappedTrips + ' of ' + store.trips.length + ' trip(s) · flight paths from ' + (homeOrigin ? homeOrigin.name : 'Origin');
-    mapStopList.innerHTML = listHtml.join('') || '<span class="status">No trips yet.</span>';
+    mapStatus.textContent = mappedTrips + ' of ' + store.trips.length + ' trips mapped from ' + (homeOrigin ? homeOrigin.name : 'Origin');
+    mapStopList.innerHTML = listHtml.join('') || '<span class="status-pill">No trips yet.</span>';
     btnOpenGmapsRoute.classList.add('hidden');
   }
 
@@ -958,10 +1290,9 @@
     if (mode !== 'edit' || ownerApp.classList.contains('hidden')) return;
     if (typeof mapFilterDay === 'number' && mapFilterDay >= trip.days.length) mapFilterDay = 'all';
 
-    // World + Day filter pills
     var pills = [
-      '<button type="button" class="day-pill' + (mapFilterDay === 'world' ? ' active' : '') + '" data-map-day="world">🌍 World</button>',
-      '<button type="button" class="day-pill' + (mapFilterDay === 'all' ? ' active' : '') + '" data-map-day="all">All Days</button>'
+      '<button type="button" class="day-pill' + (mapFilterDay === 'world' ? ' active' : '') + '" data-map-day="world">World</button>',
+      '<button type="button" class="day-pill' + (mapFilterDay === 'all' ? ' active' : '') + '" data-map-day="all">All days</button>'
     ];
     trip.days.forEach(function (d, idx) {
       var color = DAY_COLORS[idx % DAY_COLORS.length];
@@ -975,7 +1306,7 @@
 
     var map = ensureRouteMap();
     if (!map || !routeLayerGroup) {
-      mapStatus.textContent = 'Map library unavailable offline.';
+      mapStatus.textContent = 'Map unavailable offline';
       return;
     }
 
@@ -986,6 +1317,7 @@
       renderWorldTripsMap(map);
       return;
     }
+
     var allBounds = [];
     var stopListHtml = [];
     var routeItemsForGmaps = [];
@@ -1022,9 +1354,9 @@
             if (leg && leg.mins > 0) {
               totalTravelMins += leg.mins;
               totalTravelKm += leg.km;
-              stopListHtml.push('<div class="map-leg-row" id="' + legId + '">↓ ' + App.esc(leg.label) + '</div>');
+              stopListHtml.push('<div class="route-leg" id="' + legId + '">' + App.esc(leg.label) + '</div>');
             } else if (leg && leg.mode === 'same') {
-              stopListHtml.push('<div class="map-leg-row" id="' + legId + '" style="color:#59636e">↓ Same location</div>');
+              stopListHtml.push('<div class="route-leg same" id="' + legId + '">Same area</div>');
             }
           }
           prevCoord = ll;
@@ -1034,44 +1366,42 @@
           var icon = window.L.divIcon({
             className: '',
             html: '<div class="map-pin" style="background:' + color + '">' + seq + '</div>',
-            iconSize: [24, 24],
-            iconAnchor: [12, 12],
-            popupAnchor: [0, -12]
+            iconSize: [26, 26],
+            iconAnchor: [13, 13],
+            popupAnchor: [0, -13]
           });
           var gLink = App.safeHttpUrl(it.mapUrl);
           var popupHtml =
-            '<strong>Day ' + (dIdx + 1) + ' · #' + seq + '</strong><br>' +
+            '<strong>Day ' + (dIdx + 1) + ', Stop ' + seq + '</strong><br>' +
             App.esc(it.title || 'Stop') +
             (it.time ? '<br><small>' + App.esc(it.time) + '</small>' : '') +
-            (leg && leg.mins > 0 ? '<br><small style="color:#0f766e;font-weight:600">From prev: ' + App.esc(leg.label) + '</small>' : '') +
-            (gLink ? '<br><a href="' + App.esc(gLink) + '" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a>' : '');
+            (leg && leg.mins > 0 ? '<br><small style="color:#1d4ed8;font-weight:600">' + App.esc(leg.label) + '</small>' : '') +
+            (gLink ? '<br><a href="' + App.esc(gLink) + '" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>' : '');
           var marker = window.L.marker(ll, { icon: icon }).bindPopup(popupHtml);
           marker.addTo(routeLayerGroup);
           markerLookup[key] = marker;
 
-          // On Day 1 Stop #1, show flight time from Origin (e.g. KUL -> Baiyun)
-          var originNote = '';
+          var subParts = ['Day ' + (dIdx + 1)];
+          if (it.time) subParts.push(it.time);
           if (dIdx === 0 && seq === 1 && trip.origin && App.validCoord(trip.origin.lat, trip.origin.lng)) {
             var fromOrigin = App.estimateLeg(trip.origin.lat, trip.origin.lng, it.lat, it.lng);
-            if (fromOrigin && fromOrigin.km >= 50) {
-              originNote = ' · ' + fromOrigin.label + ' from ' + trip.origin.name;
-            }
+            if (fromOrigin && fromOrigin.km >= 50) subParts.push(fromOrigin.label + ' from ' + trip.origin.name);
           }
 
           stopListHtml.push(
-            '<button type="button" class="map-stop-btn" data-focus-pin="' + key + '">' +
-              '<span class="map-stop-num" style="background:' + color + '">' + seq + '</span>' +
+            '<button type="button" class="route-item-btn" data-focus-pin="' + key + '">' +
+              '<span class="route-num" style="background:' + color + '">' + seq + '</span>' +
               '<span><strong>' + App.esc(it.title || 'Stop') + '</strong>' +
-              '<div class="map-stop-meta">Day ' + (dIdx + 1) + (it.time ? ' · ' + App.esc(it.time) : '') + App.esc(originNote) + '</div></span>' +
+              '<div class="route-sub">' + App.esc(subParts.join(' — ')) + '</div></span>' +
             '</button>'
           );
         } else {
           missingCount += 1;
           stopListHtml.push(
-            '<button type="button" class="map-stop-btn" disabled style="opacity:0.65;cursor:default">' +
-              '<span class="map-stop-num" style="background:#94a3b8">?</span>' +
+            '<button type="button" class="route-item-btn" disabled style="opacity:0.6;cursor:default">' +
+              '<span class="route-num" style="background:#94a3b8">?</span>' +
               '<span>' + App.esc(it.title || 'Untitled stop') +
-              '<div class="map-stop-meta">No pin yet — click Locate Pins</div></span>' +
+              '<div class="route-sub">Unpinned — tap Locate pins</div></span>' +
             '</button>'
           );
         }
@@ -1081,7 +1411,7 @@
         var fallbackLine = window.L.polyline(dayCoords, {
           color: color,
           weight: 3.5,
-          opacity: 0.75,
+          opacity: 0.72,
           dashArray: '6, 6'
         }).addTo(routeLayerGroup);
         if (!hasFlightJump) {
@@ -1090,18 +1420,15 @@
       }
     });
 
-    if (allBounds.length === 1) {
-      map.setView(allBounds[0], 14);
-    } else if (allBounds.length > 1) {
-      map.fitBounds(allBounds, { padding: [26, 26], maxZoom: 15 });
-    }
-    setTimeout(function () { if (routeMap) routeMap.invalidateSize(); }, 80);
+    if (allBounds.length === 1) map.setView(allBounds[0], 14);
+    else if (allBounds.length > 1) map.fitBounds(allBounds, { padding: [32, 32], maxZoom: 15 });
+    setTimeout(function () { if (routeMap) routeMap.invalidateSize(); }, 90);
 
-    var estSummary = totalTravelMins > 0
-      ? ' · Est. travel ~' + App.formatDuration(totalTravelMins) + ' (' + Math.round(totalTravelKm) + ' km)'
-      : '';
-    mapStatus.textContent = mappedCount + ' pinned' + (missingCount ? ' · ' + missingCount + ' unpinned' : '') + estSummary;
-    mapStopList.innerHTML = stopListHtml.join('') || '<span class="status">No stops yet.</span>';
+    var summaryParts = [mappedCount + ' pinned'];
+    if (missingCount) summaryParts.push(missingCount + ' unpinned');
+    if (totalTravelMins > 0) summaryParts.push('Est. ' + App.formatDuration(totalTravelMins) + ' (' + Math.round(totalTravelKm) + ' km)');
+    mapStatus.textContent = summaryParts.join(', ');
+    mapStopList.innerHTML = stopListHtml.join('') || '<span class="status-pill">No stops yet.</span>';
 
     var gRouteUrl = App.buildGoogleMapsRouteUrl(routeItemsForGmaps);
     if (gRouteUrl) {
@@ -1111,7 +1438,6 @@
       btnOpenGmapsRoute.classList.add('hidden');
     }
 
-    // Upgrade to real road-following routes & road ETAs via free public OSRM (zero API key!)
     if (osrmJobs.length) {
       enhanceWithRoadRoutes(osrmJobs, renderSeq, mappedCount, missingCount);
     }
@@ -1134,34 +1460,30 @@
             parsed = App.parseOsrmRoute(await res.json());
             if (parsed) osrmCache[coordParam] = parsed;
           }
-        } catch (e) { /* keep instant heuristic fallback */ }
+        } catch (e) {}
       }
       if (seq !== routeRenderSeq || !parsed) continue;
       gotAnyRoad = true;
       if (job.fallbackLine && routeLayerGroup) routeLayerGroup.removeLayer(job.fallbackLine);
       if (parsed.coords.length >= 2 && routeLayerGroup) {
-        window.L.polyline(parsed.coords, {
-          color: job.color,
-          weight: 4,
-          opacity: 0.88
-        }).addTo(routeLayerGroup);
+        window.L.polyline(parsed.coords, { color: job.color, weight: 4, opacity: 0.9 }).addTo(routeLayerGroup);
       }
       parsed.legs.forEach(function (leg, lIdx) {
         roadMins += leg.mins;
         roadKm += leg.km;
         var el = document.getElementById(job.legIds[lIdx]);
-        if (el) el.textContent = '↓ ' + leg.label;
+        if (el) el.textContent = leg.label;
       });
     }
 
     if (seq === routeRenderSeq && gotAnyRoad) {
-      mapStatus.textContent =
-        mappedCount + ' pinned' + (missingCount ? ' · ' + missingCount + ' unpinned' : '') +
-        ' · Road route: ' + App.formatDuration(roadMins) + ' (' + Math.round(roadKm) + ' km)';
+      var parts = [mappedCount + ' pinned'];
+      if (missingCount) parts.push(missingCount + ' unpinned');
+      parts.push('Road total ' + App.formatDuration(roadMins) + ' (' + Math.round(roadKm) + ' km)');
+      mapStatus.textContent = parts.join(', ');
     }
   }
 
-  // Geocodes stops missing lat/lng using free OpenStreetMap Nominatim (rate-limited ~1 req/sec)
   async function locateMissingPins() {
     var btn = document.getElementById('btnLocatePins');
     var pending = [];
@@ -1169,7 +1491,6 @@
       if (typeof mapFilterDay === 'number' && mapFilterDay !== dIdx) return;
       d.items.forEach(function (it) {
         if (!App.validCoord(it.lat, it.lng) && it.title && it.title.trim()) {
-          // Try extracting directly from pasted Google Maps URL first
           var parsed = App.parseLatLngFromMapUrl(it.mapUrl);
           if (parsed) {
             it.lat = parsed.lat;
@@ -1184,7 +1505,7 @@
     if (!pending.length) {
       renderRouteMap();
       persist(false);
-      mapStatus.textContent = 'All stops in view are already pinned!';
+      mapStatus.textContent = 'All stops are pinned';
       return;
     }
 
@@ -1192,103 +1513,86 @@
     var found = 0;
     for (var i = 0; i < pending.length; i++) {
       var item = pending[i];
-      mapStatus.textContent = 'Locating ' + (i + 1) + '/' + pending.length + '…';
-      // Prefer Google Maps query text if present, else stop title + trip title hint
+      mapStatus.textContent = 'Locating ' + (i + 1) + ' of ' + pending.length + '…';
       var q = item.title;
       var qMatch = String(item.mapUrl || '').match(/[?&]query=([^&]+)/);
-      if (qMatch) {
-        try { q = decodeURIComponent(qMatch[1]); } catch (e) {}
-      }
+      if (qMatch) { try { q = decodeURIComponent(qMatch[1]); } catch (e) {} }
       try {
         var res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q));
         if (res.ok) {
           var arr = await res.json();
           if (arr && arr[0]) {
-            var lat = parseFloat(arr[0].lat);
-            var lng = parseFloat(arr[0].lon);
-            if (App.validCoord(lat, lng)) {
-              item.lat = lat;
-              item.lng = lng;
-              found += 1;
-            }
+            var lat = parseFloat(arr[0].lat), lng = parseFloat(arr[0].lon);
+            if (App.validCoord(lat, lng)) { item.lat = lat; item.lng = lng; found += 1; }
           }
         }
-      } catch (e) { /* skip unreachable stop */ }
-      if (i < pending.length - 1) {
-        await new Promise(function (r) { setTimeout(r, 1050); });
-      }
+      } catch (e) {}
+      if (i < pending.length - 1) await new Promise(function (r) { setTimeout(r, 1050); });
     }
     btn.disabled = false;
     persist(false);
     renderRouteMap();
-    mapStatus.textContent = 'Located ' + found + '/' + pending.length + ' stops';
+    mapStatus.textContent = 'Located ' + found + ' of ' + pending.length + ' stops';
   }
 
-  function renderPreview() {
-    previewView.innerHTML =
-      '<div class="preview-banner">' +
-      '<span>Client Read-Only Preview — all private notes &amp; edit buttons are hidden.</span>' +
-      '<button type="button" class="btn btn-sm" id="btnTextSize">A / A+ Text Size</button>' +
-      '</div>' +
-      App.renderReadOnlyBody(trip);
-    document.getElementById('btnTextSize').onclick = function () {
-      document.body.classList.toggle('large-text');
-    };
-  }
-
+  // ---------- 5. EDITORIAL DOSSIER EDITOR ----------
   function renderEditor() {
     var html = [];
 
-    html.push('<section class="card"><h2>Trip Overview (Visible to Client)</h2>');
-    html.push('<div class="field"><label>Trip Title</label><input type="text" data-field="title" value="' + App.esc(trip.title) + '"></div>');
+    html.push('<section class="ed-section">');
+    html.push('<input class="ed-title-input" type="text" data-field="title" value="' + App.esc(trip.title) + '" placeholder="Trip title">');
     html.push('<div class="field-grid">');
-    html.push('<div class="field"><label>Dates</label><input type="text" data-field="dates" value="' + App.esc(trip.dates) + '"></div>');
-    html.push('<div class="field"><label>Group</label><input type="text" data-field="group" value="' + App.esc(trip.group) + '"></div>');
+    html.push('<div class="field"><label>Dates</label><input type="text" data-field="dates" value="' + App.esc(trip.dates) + '" placeholder="Jan 6 – Jan 10, 2027"></div>');
+    html.push('<div class="field"><label>Travelers</label><input type="text" data-field="group" value="' + App.esc(trip.group) + '" placeholder="8 people"></div>');
     html.push('</div>');
-    html.push('<div class="field"><label>Flights / Hotel / Transport Summary</label><input type="text" data-field="logistics" value="' + App.esc(trip.logistics) + '"></div>');
+    html.push('<div class="field"><label>Flights, hotels &amp; transport (visible to clients)</label><textarea data-field="logistics" rows="2" placeholder="Flight times, hotel names, transport summary...">' + App.esc(trip.logistics) + '</textarea></div>');
+    html.push(
+      '<div class="private-strip">' +
+        '<span class="private-strip-label">Private owner notes (never shown to clients or printed)</span>' +
+        '<textarea data-field="privateNotes" rows="4" placeholder="Booking numbers, PNRs, driver phone, prices, room lists...">' + App.esc(trip.privateNotes) + '</textarea>' +
+      '</div>'
+    );
     html.push('</section>');
 
-    html.push('<section class="private-box">');
-    html.push('<span class="private-label">Private Notes — Owner Only (Never shared on client links or PDF)</span>');
-    html.push('<textarea data-field="privateNotes" rows="4" placeholder="Budget, driver phone, booking refs, internal notes...">' + App.esc(trip.privateNotes) + '</textarea>');
-    html.push('</section>');
-
-    html.push('<section class="card"><h2>Travel Reminders (Visible to Client)</h2>');
+    html.push('<section class="ed-section">');
+    html.push('<div class="ed-section-head"><h2>Before you go</h2><button type="button" class="btn btn-sm" data-add-reminder="1">Add reminder</button></div>');
     trip.reminders.forEach(function (r, idx) {
       html.push(
         '<div class="reminder-row">' +
-          '<input type="text" data-reminder="' + idx + '" value="' + App.esc(r) + '">' +
-          '<button type="button" class="btn btn-sm btn-danger" data-del-reminder="' + idx + '">Remove</button>' +
+          '<input type="text" data-reminder="' + idx + '" value="' + App.esc(r) + '" placeholder="Passport, weather, baggage reminder...">' +
+          '<button type="button" class="btn btn-ghost btn-sm btn-danger" data-del-reminder="' + idx + '" aria-label="Remove reminder">Remove</button>' +
         '</div>'
       );
     });
-    html.push('<button type="button" class="btn btn-sm" data-add-reminder="1">+ Add Reminder</button>');
     html.push('</section>');
 
     trip.days.forEach(function (day, dIdx) {
-      html.push('<section class="card">');
+      var color = DAY_COLORS[dIdx % DAY_COLORS.length];
+      html.push('<section class="day-block">');
       html.push(
-        '<div class="day-header">' +
-          '<input type="text" data-day="' + dIdx + '" data-key="title" value="' + App.esc(day.title) + '" placeholder="Day title">' +
-          '<button type="button" class="btn btn-sm" data-move-day="' + dIdx + '" data-dir="-1" title="Move day up">↑</button>' +
-          '<button type="button" class="btn btn-sm" data-move-day="' + dIdx + '" data-dir="1" title="Move day down">↓</button>' +
-          '<button type="button" class="btn btn-sm btn-danger" data-del-day="' + dIdx + '">Delete</button>' +
+        '<div class="day-head">' +
+          '<span class="day-badge" style="background:' + color + '">' + (dIdx + 1) + '</span>' +
+          '<input class="day-title-input" type="text" data-day="' + dIdx + '" data-key="title" value="' + App.esc(day.title) + '" placeholder="Day title">' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-move-day="' + dIdx + '" data-dir="-1" title="Move day up">↑</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-move-day="' + dIdx + '" data-dir="1" title="Move day down">↓</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm btn-danger" data-del-day="' + dIdx + '">Delete</button>' +
         '</div>'
       );
-      html.push('<div class="field"><label>Day Note (Visible to Client)</label><input type="text" data-day="' + dIdx + '" data-key="note" value="' + App.esc(day.note) + '" placeholder="Optional pacing or weather note"></div>');
+      html.push('<div class="field"><label>Day summary (visible to clients)</label><input type="text" data-day="' + dIdx + '" data-key="note" value="' + App.esc(day.note) + '" placeholder="Pacing, weather, or walking notes"></div>');
       html.push(
-        '<div class="private-box" style="padding:10px 12px;margin-bottom:12px">' +
-          '<span class="private-label">Private Day Note (Owner Only)</span>' +
-          '<input type="text" data-day="' + dIdx + '" data-key="privateNote" value="' + App.esc(day.privateNote) + '" placeholder="Driver timing, tickets, reservations...">' +
+        '<div class="private-strip" style="margin:0 0 14px">' +
+          '<span class="private-strip-label">Private day note (owner only)</span>' +
+          '<input type="text" data-day="' + dIdx + '" data-key="privateNote" value="' + App.esc(day.privateNote) + '" placeholder="Pickup timing, QR tickets, reservations...">' +
         '</div>'
       );
 
+      html.push('<div class="stop-list">');
       day.items.forEach(function (it, iIdx) {
         var opts = App.TAGS.map(function (t) {
           return '<option value="' + t + '"' + (it.tag === t ? ' selected' : '') + '>' + t + '</option>';
         }).join('');
         var validMap = App.safeHttpUrl(it.mapUrl);
-        html.push('<div class="stop-row">');
+        html.push('<div class="stop-item">');
         html.push(
           '<div class="stop-top">' +
             '<input type="text" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="time" value="' + App.esc(it.time) + '" placeholder="Time">' +
@@ -1297,30 +1601,31 @@
             '<div class="stop-controls">' +
               '<button type="button" class="btn btn-sm" data-move-item="' + dIdx + ':' + iIdx + '" data-dir="-1" title="Move up">↑</button>' +
               '<button type="button" class="btn btn-sm" data-move-item="' + dIdx + ':' + iIdx + '" data-dir="1" title="Move down">↓</button>' +
-              '<button type="button" class="btn btn-sm btn-danger" data-del-item="' + dIdx + ':' + iIdx + '">×</button>' +
+              '<button type="button" class="btn btn-sm btn-danger" data-del-item="' + dIdx + ':' + iIdx + '" title="Delete stop">×</button>' +
             '</div>' +
           '</div>'
         );
-        html.push('<input type="text" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="note" value="' + App.esc(it.note) + '" placeholder="Details, food tips, accessibility notes...">');
+        html.push('<input type="text" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="note" value="' + App.esc(it.note) + '" placeholder="Notes, restaurant tips, accessibility...">');
         html.push(
           '<div class="stop-map-row">' +
             '<input type="text" data-day="' + dIdx + '" data-item="' + iIdx + '" data-key="mapUrl" value="' + App.esc(it.mapUrl || '') + '" placeholder="Google Maps link (https://maps.google.com/...)">' +
-            '<button type="button" class="btn btn-sm" data-auto-map="' + dIdx + ':' + iIdx + '">Auto Map</button>' +
-            (validMap ? '<a class="btn btn-sm" href="' + App.esc(validMap) + '" target="_blank" rel="noopener noreferrer">Open ↗</a>' : '') +
+            '<button type="button" class="btn btn-sm" data-auto-map="' + dIdx + ':' + iIdx + '">Auto map</button>' +
+            (validMap ? '<a class="btn btn-sm" href="' + App.esc(validMap) + '" target="_blank" rel="noopener noreferrer">Open</a>' : '') +
           '</div>'
         );
         html.push('</div>');
       });
+      html.push('</div>');
 
-      html.push('<div class="row-actions"><button type="button" class="btn btn-sm" data-add-item="' + dIdx + '">+ Add Stop</button></div>');
+      html.push('<div class="stop-actions"><button type="button" class="btn btn-sm" data-add-item="' + dIdx + '">Add stop</button></div>');
       html.push('</section>');
     });
 
-    html.push('<div class="row-actions"><button type="button" class="btn btn-primary" data-add-day="1">+ Add Day</button></div>');
+    html.push('<div class="stop-actions"><button type="button" class="btn btn-primary" data-add-day="1">Add day</button></div>');
     editorView.innerHTML = html.join('\n');
   }
 
-  // ---------- 4. EVENTS ----------
+  // ---------- 6. EVENTS ----------
   editorView.addEventListener('input', function (e) {
     var el = e.target;
     if (el.dataset.field) {
@@ -1392,14 +1697,6 @@
     renderRouteMap();
   });
 
-  mapDayPills.addEventListener('click', function (e) {
-    var btn = e.target.closest('button[data-map-day]');
-    if (!btn) return;
-    var val = btn.dataset.mapDay;
-    mapFilterDay = (val === 'world' || val === 'all') ? val : Number(val);
-    renderRouteMap();
-  });
-
   function switchToTripById(id) {
     store.activeId = id;
     trip = App.getActiveTrip(store);
@@ -1408,13 +1705,21 @@
     setMode(mode);
   }
 
+  tripSelect.onchange = function () { switchToTripById(tripSelect.value); };
+
+  mapDayPills.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-map-day]');
+    if (!btn) return;
+    var val = btn.dataset.mapDay;
+    mapFilterDay = (val === 'world' || val === 'all') ? val : Number(val);
+    renderRouteMap();
+  });
+
   mapStopList.addEventListener('click', function (e) {
     var worldBtn = e.target.closest('button[data-world-trip]');
     if (worldBtn) {
       var targetId = worldBtn.dataset.worldTrip;
-      if (targetId !== store.activeId) {
-        switchToTripById(targetId);
-      }
+      if (targetId !== store.activeId) switchToTripById(targetId);
       var tripMarker = markerLookup['trip:' + targetId];
       if (tripMarker && routeMap) {
         routeMap.setView(tripMarker.getLatLng(), 5, { animate: true });
@@ -1439,18 +1744,11 @@
 
   document.getElementById('btnLocatePins').onclick = locateMissingPins;
   document.getElementById('btnToggleMap').onclick = function () {
-    mapSidebar.classList.toggle('mobile-collapsed');
-    if (!mapSidebar.classList.contains('mobile-collapsed')) {
-      renderRouteMap();
-    }
+    mapSidebar.classList.toggle('mobile-hidden');
+    if (!mapSidebar.classList.contains('mobile-hidden')) renderRouteMap();
   };
-
-  tripSelect.onchange = function () {
-    store.activeId = tripSelect.value;
-    trip = App.getActiveTrip(store);
-    shareState.textContent = '';
-    persist(true);
-    setMode(mode);
+  document.getElementById('btnCloseMobileMap').onclick = function () {
+    mapSidebar.classList.add('mobile-hidden');
   };
 
   shareSlugInput.oninput = function () {
@@ -1465,7 +1763,7 @@
     var url = App.buildShareUrl(window.location.href, shareSlugInput.value || trip.shareSlug || trip.title);
     if (!url) return;
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(function () { shareState.textContent = 'Link copied!'; });
+      navigator.clipboard.writeText(url).then(function () { shareState.textContent = 'Link copied'; });
     } else {
       prompt('Copy client link:', url);
     }
@@ -1482,6 +1780,7 @@
   };
 
   document.getElementById('btnDupTrip').onclick = function () {
+    closeMenu();
     var copy = App.duplicateTrip(trip);
     store.trips.push(copy);
     store.activeId = copy.id;
@@ -1492,6 +1791,7 @@
   };
 
   document.getElementById('btnDelTrip').onclick = function () {
+    closeMenu();
     if (!confirm('Delete "' + (trip.title || 'this trip') + '"?')) return;
     App.deleteTripFromStore(store, trip.id);
     trip = App.getActiveTrip(store);
@@ -1505,19 +1805,23 @@
   btnSyncSave.onclick = saveToCloud;
 
   document.getElementById('btnExportHtml').onclick = function () {
+    closeMenu();
     downloadFile(App.slugify(trip.title || 'trip') + '-readonly.html', App.exportReadOnlyHtml(trip), 'text/html;charset=utf-8');
   };
 
   document.getElementById('btnPrint').onclick = function () {
+    closeMenu();
     printView.innerHTML = App.renderReadOnlyBody(trip);
     window.print();
   };
 
   document.getElementById('btnSaveJson').onclick = function () {
+    closeMenu();
     downloadFile('travel-planner-backup.json', JSON.stringify(store, null, 2), 'application/json;charset=utf-8');
   };
 
   document.getElementById('btnLoadJson').onclick = function () {
+    closeMenu();
     fileInput.value = '';
     fileInput.click();
   };
@@ -1550,21 +1854,27 @@
   };
 
   btnSignOut.onclick = async function () {
+    closeMenu();
     if (sb) await sb.auth.signOut();
     currentUser = null;
     showOnly(authScreen);
   };
 
+  // Close More menu when clicking outside
+  document.addEventListener('click', function (e) {
+    if (moreMenu.open && !moreMenu.contains(e.target)) closeMenu();
+  });
+
   // Setup & Login forms
   document.getElementById('setupForm').onsubmit = function (e) {
     e.preventDefault();
-    var url = document.getElementById('sbUrl').value.trim();
+    var url = document.getElementById('sbUrl').value.trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/$/, '');
     var key = document.getElementById('sbKey').value.trim();
-    if (!/^https:\/\/.+\.supabase\.co\/?$/i.test(url)) {
-      showError('setupErr', 'Please enter a valid Supabase Project URL (https://xxxxx.supabase.co).');
+    if (!/^https:\/\/.+\.supabase\.co$/i.test(url)) {
+      showError('setupErr', 'Enter a valid Supabase Project URL (https://xxxxx.supabase.co).');
       return;
     }
-    localStorage.setItem(App.SB_CONFIG_KEY, JSON.stringify({ url: url.replace(/\/$/, ''), anonKey: key }));
+    localStorage.setItem(App.SB_CONFIG_KEY, JSON.stringify({ url: url, anonKey: key }));
     showError('setupErr', '');
     bootOwnerFlow();
   };
@@ -1610,28 +1920,18 @@
   async function bootOwnerFlow() {
     var client = initSupabase();
     if (!client) {
-      if (isLocalFile) {
-        await enterOwnerApp(null);
-      } else {
-        showOnly(setupScreen);
-      }
+      if (isLocalFile) await enterOwnerApp(null);
+      else showOnly(setupScreen);
       return;
     }
     var sessionRes = await client.auth.getSession();
     var user = sessionRes.data && sessionRes.data.session && sessionRes.data.session.user;
-    if (user) {
-      await enterOwnerApp(user);
-    } else {
-      showOnly(authScreen);
-    }
+    if (user) await enterOwnerApp(user);
+    else showOnly(authScreen);
   }
 
-  // Entry point
-  if (sharedSlug) {
-    bootClientView(sharedSlug);
-  } else {
-    bootOwnerFlow();
-  }
+  if (sharedSlug) bootClientView(sharedSlug);
+  else bootOwnerFlow();
 })();
 </script>
 </body>
