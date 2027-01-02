@@ -716,10 +716,10 @@
     .dossier-pane { padding: 20px 16px 80px; }
     .atlas-pane {
       position: fixed;
-      inset: var(--topbar-h) 0 0 0;
-      height: calc(100vh - var(--topbar-h));
+      inset: 0;
+      height: 100dvh;
       border-left: none;
-      z-index: 25;
+      z-index: 40;
     }
     .atlas-pane.mobile-hidden { display: none; }
     .mobile-map-btn { display: inline-flex; }
@@ -1188,8 +1188,8 @@
   function ensureRouteMap() {
     if (routeMap || !window.L) return routeMap;
     routeMap = window.L.map('routeMap', { zoomControl: true, minZoom: 2, worldCopyJump: true }).setView([20, 108], 3);
-    window.L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
+    window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19
     }).addTo(routeMap);
     routeLayerGroup = window.L.layerGroup().addTo(routeMap);
