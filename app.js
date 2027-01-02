@@ -7,6 +7,16 @@
   var LEGACY_STORAGE_KEY = 'sam_travel_planner_v1';
   var SB_CONFIG_KEY = 'travel_sb_config_v1';
   var TAGS = ['Sight', 'Food', 'Transport', 'Hotel', 'Rest', 'Shopping', 'Tip'];
+  var DEFAULT_ORIGIN = { name: 'Kuala Lumpur (KUL)', lat: 2.7456, lng: 101.7072 };
+
+  var PHOTO_PRESETS = {
+    hero: './photos/guangzhou-hero.jpg',
+    garden: './photos/shunde-garden.jpg',
+    food: './photos/canton-dimsum.jpg',
+    heritage: './photos/old-guangzhou.jpg',
+    cruise: './photos/pearl-river-cruise.jpg',
+    shamian: './photos/shamian-island.jpg'
+  };
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -22,11 +32,10 @@
   }
 
   function slugify(str) {
-    var s = String(str || '')
+    return String(str || '')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
-    return s;
   }
 
   function makeId() {
@@ -46,6 +55,35 @@
     return '';
   }
 
+  // Allows https/http OR safe local relative ./photos/... paths (blocks javascript:/data:/..)
+  function safeImageUrl(url) {
+    var s = String(url || '').trim();
+    if (!s) return '';
+    if (/^https?:\/\//i.test(s)) return s;
+    if (/^\.?\/?photos\/[a-z0-9._-]+$/i.test(s)) return s;
+    return '';
+  }
+
+  function inferStopPhoto(item) {
+    var explicit = safeImageUrl(item && item.imageUrl);
+    if (explicit) return explicit;
+    var text = ((item && item.title) || '') + ' ' + ((item && item.note) || '');
+    var low = text.toLowerCase();
+    var tag = String((item && item.tag) || '').toLowerCase();
+    if (/shamian|沙面|white swan/.test(low)) return PHOTO_PRESETS.shamian;
+    if (/cruise|pearl river|珠江|tianzi|canton tower|huacheng|花城|广州塔/.test(low)) return PHOTO_PRESETS.cruise;
+    if (/qinghui|baomo|garden|park|清晖|宝墨|顺峰山/.test(low)) return PHOTO_PRESETS.garden;
+    if (tag === 'food' || /yum cha|dim sum|lunch|dinner|breakfast|milk|banquet|早茶|双皮奶|酒家|点都德/.test(low)) return PHOTO_PRESETS.food;
+    if (/chen clan|yongqing|dafo|temple|beijing road|huagai|yide|陈家祠|永庆坊|大佛寺|北京路|华盖路|一德路/.test(low)) return PHOTO_PRESETS.heritage;
+    return PHOTO_PRESETS.hero;
+  }
+
+  function getTripCover(trip) {
+    var explicit = safeImageUrl(trip && trip.coverImage);
+    if (explicit) return explicit;
+    return PHOTO_PRESETS.hero;
+  }
+
   function buildShareUrl(baseUrl, slug) {
     var cleanSlug = slugify(slug);
     if (!cleanSlug) return '';
@@ -61,7 +99,6 @@
     );
   }
 
-  // Extracts lat/lng if pasted from a Google Maps URL (@lat,lng or q=lat,lng)
   function parseLatLngFromMapUrl(url) {
     var s = String(url || '');
     var m = s.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/) ||
@@ -72,7 +109,6 @@
     return validCoord(lat, lng) ? { lat: lat, lng: lng } : null;
   }
 
-  // Summarizes a trip's pinned coordinates for the owner-only World Map view
   function getTripMapSummary(trip) {
     var coords = [];
     (trip.days || []).forEach(function (d) {
@@ -113,7 +149,7 @@
     return rem ? (h + 'h ' + rem + 'm') : (h + 'h');
   }
 
-  // shortcut: haversine-based speed heuristic; swap to OSRM/Google Distance Matrix if live traffic ETA is needed
+  // shortcut: haversine-based speed heuristic; live road routes upgrade automatically via free OSRM
   function estimateLeg(lat1, lng1, lat2, lng2) {
     if (!validCoord(lat1, lng1) || !validCoord(lat2, lng2)) return null;
     var straightKm = haversineKm(lat1, lng1, lat2, lng2);
@@ -121,7 +157,6 @@
       return { mode: 'same', icon: '📍', km: 0, mins: 0, label: 'Same area' };
     }
     if (straightKm >= 350) {
-      // Flight estimate: ~750 km/h cruise + 45 min takeoff/landing
       var flightMins = (straightKm / 750) * 60 + 45;
       return {
         mode: 'flight',
@@ -132,7 +167,6 @@
       };
     }
     if (straightKm <= 1.0) {
-      // Senior-friendly walking pace (~3.8 km/h with 1.25x street factor)
       var walkKm = straightKm * 1.25;
       var walkMins = Math.max(2, (walkKm / 3.8) * 60);
       return {
@@ -144,7 +178,6 @@
       };
     }
     if (straightKm <= 25) {
-      // City driving/van (~26 km/h avg with 1.3x urban road factor)
       var cityKm = straightKm * 1.3;
       var cityMins = Math.max(6, (cityKm / 26) * 60);
       return {
@@ -155,7 +188,6 @@
         label: 'Drive ~' + formatDuration(cityMins) + ', ' + (Math.round(cityKm * 10) / 10) + ' km'
       };
     }
-    // Intercity highway van (~62 km/h avg with 1.25x highway factor)
     var hwyKm = straightKm * 1.25;
     var hwyMins = (hwyKm / 62) * 60;
     return {
@@ -167,7 +199,6 @@
     };
   }
 
-  // Parses free OSRM driving route response into Leaflet [lat, lng] path + per-leg durations
   function parseOsrmRoute(data) {
     if (!data || data.code !== 'Ok' || !Array.isArray(data.routes) || !data.routes[0]) return null;
     var r = data.routes[0];
@@ -196,7 +227,18 @@
       totalMins: Math.max(1, Math.round((r.duration || 0) / 60))
     };
   }
-  // Builds a multi-stop Google Maps Directions URL for a day's stops
+
+  function weatherInfo(code) {
+    var c = Number(code);
+    if (c === 0) return { icon: '☀️', label: 'Sunny' };
+    if (c <= 3) return { icon: '⛅', label: 'Partly cloudy' };
+    if (c <= 48) return { icon: '🌫️', label: 'Misty' };
+    if (c <= 67) return { icon: '🌧️', label: 'Rain' };
+    if (c <= 77) return { icon: '❄️', label: 'Snow' };
+    if (c <= 82) return { icon: '🌦️', label: 'Showers' };
+    return { icon: '⛈️', label: 'Storm' };
+  }
+
   function buildGoogleMapsRouteUrl(items) {
     var pts = [];
     (items || []).forEach(function (it) {
@@ -207,7 +249,6 @@
       }
     });
     if (pts.length < 2) return '';
-    // Google Maps web directions supports origin + destination + up to 9 waypoints
     var limited = pts.slice(0, 11);
     var url = 'https://www.google.com/maps/dir/?api=1' +
       '&origin=' + encodeURIComponent(limited[0]) +
@@ -218,16 +259,24 @@
     return url;
   }
 
+  function cleanOrigin(o) {
+    if (!o || typeof o !== 'object') return null;
+    var lat = typeof o.lat === 'number' ? o.lat : parseFloat(o.lat);
+    var lng = typeof o.lng === 'number' ? o.lng : parseFloat(o.lng);
+    if (!validCoord(lat, lng)) return null;
+    return { name: typeof o.name === 'string' && o.name.trim() ? o.name.trim() : 'Home / Origin', lat: lat, lng: lng };
+  }
+
   var DEFAULT_TRIP = {
     shareSlug: 'sample-trip',
+    coverImage: PHOTO_PRESETS.hero,
+    origin: clone(DEFAULT_ORIGIN),
     title: 'Sample Trip Itinerary',
     dates: 'Day 1 – Day 2',
     group: 'Travelers',
-    logistics: 'Flight & hotel summary (visible to friends/clients)',
+    logistics: 'Flight & hotel summary (visible to friends and clients)',
     privateNotes: 'Private notes (owner only — never shown or published to client links).',
-    reminders: [
-      'Carry passports and travel essentials'
-    ],
+    reminders: ['Carry passports and travel essentials'],
     days: [
       {
         title: 'Day 1: Arrival',
@@ -239,28 +288,20 @@
             tag: 'Sight',
             title: 'First Stop',
             note: 'Add food, transport, or accessibility tips here.',
-            mapUrl: makeGoogleMapsUrl('Guangzhou China')
+            mapUrl: makeGoogleMapsUrl('Guangzhou China'),
+            imageUrl: PHOTO_PRESETS.hero
           }
         ]
       }
     ]
   };
 
-  var DEFAULT_ORIGIN = { name: 'Kuala Lumpur (KUL)', lat: 2.7456, lng: 101.7072 };
-
-  function cleanOrigin(o) {
-    if (!o || typeof o !== 'object') return null;
-    var lat = typeof o.lat === 'number' ? o.lat : parseFloat(o.lat);
-    var lng = typeof o.lng === 'number' ? o.lng : parseFloat(o.lng);
-    if (!validCoord(lat, lng)) return null;
-    return { name: typeof o.name === 'string' && o.name.trim() ? o.name.trim() : 'Home / Origin', lat: lat, lng: lng };
-  }
-
   function createBlankTrip(title) {
     var t = title || 'New Trip';
     return {
       id: makeId(),
       shareSlug: slugify(t) || ('trip-' + Date.now().toString(36)),
+      coverImage: PHOTO_PRESETS.hero,
       origin: clone(DEFAULT_ORIGIN),
       title: t,
       dates: '',
@@ -268,7 +309,7 @@
       logistics: '',
       privateNotes: '',
       reminders: [''],
-      days: [{ title: 'Day 1', note: '', privateNote: '', items: [{ time: '9:00 AM', tag: 'Sight', title: '', note: '', mapUrl: '' }] }]
+      days: [{ title: 'Day 1', note: '', privateNote: '', items: [{ time: '9:00 AM', tag: 'Sight', title: '', note: '', mapUrl: '', imageUrl: '' }] }]
     };
   }
 
@@ -291,6 +332,7 @@
     var cleaned = {
       id: typeof data.id === 'string' && data.id.trim() ? data.id : makeId(),
       shareSlug: slug,
+      coverImage: typeof data.coverImage === 'string' ? data.coverImage : '',
       origin: cleanOrigin(data.origin) || clone(DEFAULT_ORIGIN),
       title: data.title,
       dates: typeof data.dates === 'string' ? data.dates : '',
@@ -316,7 +358,8 @@
                   tag: TAGS.indexOf(item.tag) >= 0 ? item.tag : 'Sight',
                   title: typeof item.title === 'string' ? item.title : '',
                   note: typeof item.note === 'string' ? item.note : '',
-                  mapUrl: typeof item.mapUrl === 'string' ? item.mapUrl : ''
+                  mapUrl: typeof item.mapUrl === 'string' ? item.mapUrl : '',
+                  imageUrl: typeof item.imageUrl === 'string' ? item.imageUrl : ''
                 };
                 if (validCoord(lat, lng)) {
                   cleanItem.lat = lat;
@@ -331,7 +374,6 @@
     return { ok: true, trip: cleaned };
   }
 
-  // Validates a multi-trip store JSON ({ trips: [...] }) OR wraps a single-trip JSON.
   function validateStore(data) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) {
       return { ok: false, error: 'Invalid trip backup file.' };
@@ -387,6 +429,7 @@
   function sanitizeForClient(trip) {
     return {
       title: trip.title || 'Travel Itinerary',
+      coverImage: safeImageUrl(trip.coverImage) || PHOTO_PRESETS.hero,
       dates: trip.dates || '',
       group: trip.group || '',
       logistics: trip.logistics || '',
@@ -401,7 +444,8 @@
               tag: it.tag || 'Sight',
               title: it.title || '',
               note: it.note || '',
-              mapUrl: safeHttpUrl(it.mapUrl)
+              mapUrl: safeHttpUrl(it.mapUrl),
+              imageUrl: inferStopPhoto(it)
             };
           })
         };
@@ -409,25 +453,77 @@
     };
   }
 
+  function getHighlightStops(trip, limit) {
+    var picks = [];
+    var seenPhotos = {};
+    var max = limit || 6;
+    (trip.days || []).forEach(function (d, dIdx) {
+      (d.items || []).forEach(function (it) {
+        if (picks.length >= max) return;
+        if (!it.title || it.tag === 'Rest' || it.tag === 'Transport') return;
+        var photo = inferStopPhoto(it);
+        if (picks.length < 4 && seenPhotos[photo]) return;
+        seenPhotos[photo] = true;
+        picks.push({ dayNum: dIdx + 1, item: it, photo: photo });
+      });
+    });
+    return picks;
+  }
+
   function renderReadOnlyBody(trip) {
     var pub = sanitizeForClient(trip);
+    var cover = getTripCover(pub);
+    var totalStops = 0;
+    pub.days.forEach(function (d) { totalStops += d.items.length; });
+    var highlights = getHighlightStops(pub, 4);
     var html = [];
 
-    html.push('<header class="ro-masthead">');
+    // Lush Visual Hero Banner
+    html.push('<header class="ro-hero">');
+    html.push('<div class="ro-hero-media"><img src="' + esc(cover) + '" alt="' + esc(pub.title) + '"></div>');
+    html.push('<div class="ro-hero-content">');
+    html.push('<span class="ro-kicker">Travel itinerary</span>');
     html.push('<h1>' + esc(pub.title) + '</h1>');
-    if (pub.dates || pub.group) {
-      html.push('<dl class="ro-facts">');
-      if (pub.dates) html.push('<div><dt>Dates</dt><dd>' + esc(pub.dates) + '</dd></div>');
-      if (pub.group) html.push('<div><dt>Travelers</dt><dd>' + esc(pub.group) + '</dd></div>');
-      html.push('</dl>');
-    }
+    html.push('<div class="ro-stats">');
+    html.push('<div class="ro-stat"><strong>' + pub.days.length + ' Days</strong><span>Planned route</span></div>');
+    if (pub.group) html.push('<div class="ro-stat"><strong>' + esc(pub.group) + '</strong><span>Travelers</span></div>');
+    html.push('<div class="ro-stat"><strong>' + totalStops + ' Stops</strong><span>Sights &amp; food</span></div>');
+    html.push('</div>');
+    if (pub.dates) html.push('<div class="ro-date-pill">📅 ' + esc(pub.dates) + '</div>');
+    html.push('</div></header>');
+
     if (pub.logistics) {
-      html.push('<div class="ro-logistics"><span class="ro-logistics-label">Flights &amp; hotels</span><p>' + esc(pub.logistics) + '</p></div>');
+      html.push('<section class="ro-panel ro-logistics">');
+      html.push('<h2>Flights &amp; hotels</h2><p>' + esc(pub.logistics) + '</p>');
+      html.push('</section>');
     }
-    html.push('</header>');
+
+    // Visual Highlight Photo Cards Strip
+    if (highlights.length) {
+      html.push('<section class="ro-highlights">');
+      html.push('<div class="ro-sec-head"><h2>Trip highlights</h2></div>');
+      html.push('<div class="ro-hl-grid">');
+      highlights.forEach(function (h) {
+        var mapBtn = h.item.mapUrl
+          ? '<a class="ro-hl-map" href="' + esc(h.item.mapUrl) + '" target="_blank" rel="noopener noreferrer">📍 Map</a>'
+          : '';
+        html.push(
+          '<article class="ro-hl-card">' +
+            '<div class="ro-hl-img"><img src="' + esc(h.photo) + '" alt="' + esc(h.item.title) + '" loading="lazy">' +
+              '<span class="ro-hl-day">Day ' + h.dayNum + '</span>' +
+            '</div>' +
+            '<div class="ro-hl-body">' +
+              '<div class="ro-hl-title">' + esc(h.item.title) + '</div>' +
+              '<div class="ro-hl-meta"><span>' + esc(h.item.tag) + '</span>' + mapBtn + '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      });
+      html.push('</div></section>');
+    }
 
     if (pub.reminders.length) {
-      html.push('<section class="ro-section ro-reminders">');
+      html.push('<section class="ro-panel ro-reminders">');
       html.push('<h2>Before you go</h2><ul>');
       pub.reminders.forEach(function (r) {
         html.push('<li>' + esc(r) + '</li>');
@@ -436,31 +532,33 @@
     }
 
     pub.days.forEach(function (day, idx) {
-      html.push('<section class="ro-section ro-day">');
-      html.push('<div class="ro-day-head"><span class="ro-day-index">' + String(idx + 1).padStart(2, '0') + '</span><div><h2>' + esc(day.title) + '</h2>');
+      html.push('<section class="ro-panel ro-day">');
+      html.push('<div class="ro-day-head"><span class="ro-day-num">Day ' + (idx + 1) + '</span><div><h2>' + esc(day.title) + '</h2>');
       if (day.note) html.push('<p class="ro-day-note">' + esc(day.note) + '</p>');
       html.push('</div></div>');
       if (day.items.length) {
-        html.push('<ol class="ro-timeline">');
+        html.push('<div class="ro-stops">');
         day.items.forEach(function (it) {
           var tagClass = 'tag-' + String(it.tag || 'Sight').toLowerCase();
           var mapLink = it.mapUrl
             ? '<a class="map-link" href="' + esc(it.mapUrl) + '" target="_blank" rel="noopener noreferrer">📍 Google Maps</a>'
             : '';
-          html.push('<li class="ro-stop">');
-          html.push('<div class="ro-time">' + esc(it.time) + '</div>');
+          var thumb = safeImageUrl(it.imageUrl) || inferStopPhoto(it);
+          html.push('<article class="ro-stop">');
+          html.push('<img class="ro-stop-thumb" src="' + esc(thumb) + '" alt="' + esc(it.title) + '" loading="lazy">');
           html.push('<div class="ro-stop-body">');
           html.push(
-            '<div class="ro-stop-head">' +
-              '<span class="ro-stop-title">' + esc(it.title) + '</span>' +
+            '<div class="ro-stop-meta">' +
+              '<span class="ro-time">' + esc(it.time) + '</span>' +
               '<span class="tag ' + tagClass + '">' + esc(it.tag) + '</span>' +
               mapLink +
             '</div>'
           );
+          html.push('<h3 class="ro-stop-title">' + esc(it.title) + '</h3>');
           if (it.note) html.push('<p class="ro-stop-note">' + esc(it.note) + '</p>');
-          html.push('</div></li>');
+          html.push('</div></article>');
         });
-        html.push('</ol>');
+        html.push('</div>');
       }
       html.push('</section>');
     });
@@ -468,7 +566,6 @@
     return html.join('\n');
   }
 
-  // Builds a standalone read-only HTML file for offline sharing.
   function exportReadOnlyHtml(trip) {
     var pub = sanitizeForClient(trip);
     var body = renderReadOnlyBody(pub);
@@ -486,45 +583,54 @@
       '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
       '<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">\n' +
       '<style>\n' +
-      ':root{--paper:#fff;--mist:#f3f5f7;--ink:#0f172a;--slate:#475569;--line:#e2e8f0;--blue:#1d4ed8;--blue-soft:#eff6ff;--fs:16px}\n' +
-      '*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:var(--fs)/1.65 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}\n' +
-      'body.large-text{--fs:19.5px}\n' +
-      '.wrap{max-width:740px;margin:0 auto;padding:24px 20px 64px}\n' +
-      '.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:18px;margin-bottom:28px;border-bottom:1px solid var(--line);flex-wrap:wrap}\n' +
-      '.badge{font-size:13px;font-weight:600;color:var(--slate)}\n' +
+      ':root{--sand:#f4f2ec;--card:#ffffff;--ink:#132a2e;--muted:#52696d;--teal:#1f6b6b;--teal-soft:#e6f2f1;--line:#e5e2d9;--fs:15.5px}\n' +
+      '*{box-sizing:border-box}body{margin:0;background:var(--sand);color:var(--ink);font:var(--fs)/1.6 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}\n' +
+      'body.large-text{--fs:19px}\n' +
+      '.wrap{max-width:860px;margin:0 auto;padding:18px 16px 64px}\n' +
+      '.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}\n' +
+      '.badge{font-size:12.5px;font-weight:700;color:var(--teal);background:var(--teal-soft);padding:6px 12px;border-radius:999px}\n' +
       '.bar-actions{display:flex;gap:8px}\n' +
-      'button{font:13.5px/1 inherit;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}\n' +
-      'button:hover{background:var(--mist)}\n' +
-      '.ro-masthead{margin-bottom:36px}\n' +
-      '.ro-masthead h1{margin:0 0 18px;font:600 clamp(1.9rem,4vw,2.6rem)/1.12 "Fraunces",Georgia,serif;letter-spacing:-0.02em;color:var(--ink)}\n' +
-      '.ro-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 28px;margin:0 0 18px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}\n' +
-      '.ro-facts dt{font-size:12.5px;font-weight:600;color:var(--slate);margin:0 0 3px}\n' +
-      '.ro-facts dd{margin:0;font-weight:600;color:var(--ink)}\n' +
-      '.ro-logistics{background:var(--mist);border-radius:10px;padding:14px 16px}\n' +
-      '.ro-logistics-label{display:block;font-size:12.5px;font-weight:700;color:var(--slate);margin-bottom:4px}\n' +
-      '.ro-logistics p{margin:0;color:var(--ink);font-size:.95em}\n' +
-      '.ro-section{margin-bottom:36px;padding-top:26px;border-top:1px solid var(--line)}\n' +
-      '.ro-reminders h2{margin:0 0 12px;font:600 1.3em/1.25 "Fraunces",Georgia,serif}\n' +
-      '.ro-reminders ul{margin:0;padding-left:20px;color:#334155}.ro-reminders li{margin:8px 0}\n' +
-      '.ro-day-head{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:baseline;margin-bottom:20px}\n' +
-      '.ro-day-index{font:600 1.35em/1 "Fraunces",Georgia,serif;color:var(--blue)}\n' +
-      '.ro-day-head h2{margin:0;font:600 1.35em/1.25 "Fraunces",Georgia,serif;letter-spacing:-0.015em}\n' +
-      '.ro-day-note{margin:6px 0 0;color:var(--slate);font-size:.95em}\n' +
-      '.ro-timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}\n' +
-      '.ro-stop{display:grid;grid-template-columns:120px 1fr;gap:18px;padding:14px 0;border-top:1px solid #f1f5f9}\n' +
-      '.ro-stop:first-child{border-top:none;padding-top:0}\n' +
-      '.ro-time{font-weight:600;color:var(--slate);font-size:.9em;padding-top:2px}\n' +
-      '.ro-stop-head{display:flex;align-items:baseline;gap:8px 10px;flex-wrap:wrap}\n' +
-      '.ro-stop-title{font-weight:700;font-size:1.03em;color:var(--ink)}\n' +
-      '.ro-stop-note{margin:5px 0 0;color:#334155;font-size:.95em;max-width:65ch}\n' +
-      '.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--mist);color:var(--slate)}\n' +
-      '.tag-food{background:#fef3c7;color:#92400e}.tag-sight{background:#e0f2fe;color:#0369a1}\n' +
-      '.tag-transport{background:#ede9fe;color:#6d28d9}.tag-hotel{background:#ffedd5;color:#9a3412}\n' +
-      '.tag-rest{background:#dcfce7;color:#15803d}.tag-shopping{background:#fce7f3;color:#be185d}\n' +
-      '.map-link{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--blue);background:var(--blue-soft);padding:3px 10px;border-radius:6px;text-decoration:none}\n' +
-      '.map-link:hover{background:#dbeafe;text-decoration:underline}\n' +
-      '@media(max-width:580px){.ro-day-head{grid-template-columns:1fr;gap:4px}.ro-stop{grid-template-columns:1fr;gap:4px}}\n' +
-      '@media print{body{padding:0}.bar{display:none}.ro-section{break-inside:avoid}}\n' +
+      'button{font:600 13px/1 inherit;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}\n' +
+      'button:hover{background:#eceae2}\n' +
+      '.ro-hero{background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 12px 32px rgba(19,42,46,.08);display:grid;grid-template-columns:1.15fr 1fr;margin-bottom:18px}\n' +
+      '.ro-hero-content{padding:28px 26px;display:flex;flex-direction:column;justify-content:center;order:1}\n' +
+      '.ro-hero-media{order:2;min-height:240px;position:relative}.ro-hero-media img{width:100%;height:100%;object-fit:cover;display:block}\n' +
+      '.ro-kicker{font-size:12px;font-weight:700;color:var(--teal);margin-bottom:6px}\n' +
+      '.ro-hero h1{margin:0 0 14px;font:600 clamp(1.7rem,3.4vw,2.35rem)/1.12 "Fraunces",Georgia,serif;letter-spacing:-0.02em}\n' +
+      '.ro-stats{display:flex;flex-wrap:wrap;gap:14px 22px;margin-bottom:16px}\n' +
+      '.ro-stat strong{display:block;font-size:.95em;color:var(--ink)}.ro-stat span{font-size:12px;color:var(--muted)}\n' +
+      '.ro-date-pill{display:inline-flex;align-self:flex-start;background:var(--teal);color:#fff;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px}\n' +
+      '.ro-panel{background:var(--card);border-radius:22px;padding:22px 24px;box-shadow:0 8px 24px rgba(19,42,46,.05);margin-bottom:18px}\n' +
+      '.ro-panel h2{margin:0 0 10px;font:600 1.25em/1.25 "Fraunces",Georgia,serif}\n' +
+      '.ro-logistics p{margin:0;color:var(--muted);font-size:.95em}\n' +
+      '.ro-highlights{margin-bottom:20px}.ro-sec-head h2{margin:0 0 12px;font:600 1.25em/1.25 "Fraunces",Georgia,serif}\n' +
+      '.ro-hl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}\n' +
+      '.ro-hl-card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 22px rgba(19,42,46,.06)}\n' +
+      '.ro-hl-img{position:relative;height:130px}.ro-hl-img img{width:100%;height:100%;object-fit:cover;display:block}\n' +
+      '.ro-hl-day{position:absolute;top:8px;left:8px;background:rgba(19,42,46,.78);color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px}\n' +
+      '.ro-hl-body{padding:10px 12px}.ro-hl-title{font-weight:700;font-size:13px;line-height:1.3;margin-bottom:6px}\n' +
+      '.ro-hl-meta{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted)}\n' +
+      '.ro-hl-map{color:var(--teal);font-weight:700;text-decoration:none}\n' +
+      '.ro-reminders ul{margin:8px 0 0;padding-left:20px;color:#324a4e}.ro-reminders li{margin:7px 0}\n' +
+      '.ro-day-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}\n' +
+      '.ro-day-num{background:var(--teal);color:#fff;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;white-space:nowrap;margin-top:2px}\n' +
+      '.ro-day-note{margin:4px 0 0;color:var(--muted);font-size:.93em}\n' +
+      '.ro-stops{display:flex;flex-direction:column;gap:14px}\n' +
+      '.ro-stop{display:grid;grid-template-columns:108px 1fr;gap:14px;padding:12px;border-radius:16px;background:#faf9f6;border:1px solid #eceae2;align-items:start}\n' +
+      '.ro-stop-thumb{width:108px;height:82px;border-radius:12px;object-fit:cover;display:block}\n' +
+      '.ro-stop-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}\n' +
+      '.ro-time{font-weight:700;font-size:12.5px;color:var(--teal)}\n' +
+      '.ro-stop-title{margin:0;font-size:1.02em;font-weight:700;line-height:1.3}\n' +
+      '.ro-stop-note{margin:4px 0 0;color:#41585c;font-size:.92em}\n' +
+      '.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e8eeed;color:#334e52}\n' +
+      '.tag-food{background:#fef3c7;color:#92400e}.tag-sight{background:#dff2f6;color:#0e5a6f}\n' +
+      '.tag-transport{background:#ede9fe;color:#5b21b6}.tag-hotel{background:#ffedd5;color:#9a3412}\n' +
+      '.tag-rest{background:#dcfce7;color:#166534}.tag-shopping{background:#fce7f3;color:#9d174d}\n' +
+      '.map-link{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--teal);background:var(--teal-soft);padding:3px 10px;border-radius:999px;text-decoration:none}\n' +
+      '.map-link:hover{background:#d0e7e5}\n' +
+      '@media(max-width:740px){.ro-hero{grid-template-columns:1fr}.ro-hero-media{order:1;height:210px}.ro-hero-content{order:2;padding:20px}.ro-hl-grid{grid-template-columns:repeat(2,1fr)}}\n' +
+      '@media(max-width:520px){.ro-stop{grid-template-columns:84px 1fr;gap:10px}.ro-stop-thumb{width:84px;height:72px}}\n' +
+      '@media print{body{background:#fff}.bar{display:none}.ro-hero,.ro-panel,.ro-hl-card{box-shadow:none;border:1px solid #d5d2c8;break-inside:avoid}}\n' +
       '</style>\n' +
       '</head>\n' +
       '<body>\n' +
@@ -548,6 +654,7 @@
     LEGACY_STORAGE_KEY: LEGACY_STORAGE_KEY,
     SB_CONFIG_KEY: SB_CONFIG_KEY,
     TAGS: TAGS,
+    PHOTO_PRESETS: PHOTO_PRESETS,
     DEFAULT_TRIP: DEFAULT_TRIP,
     DEFAULT_ORIGIN: DEFAULT_ORIGIN,
     esc: esc,
@@ -556,6 +663,11 @@
     makeId: makeId,
     makeGoogleMapsUrl: makeGoogleMapsUrl,
     safeHttpUrl: safeHttpUrl,
+    safeImageUrl: safeImageUrl,
+    inferStopPhoto: inferStopPhoto,
+    getTripCover: getTripCover,
+    getHighlightStops: getHighlightStops,
+    weatherInfo: weatherInfo,
     buildShareUrl: buildShareUrl,
     validCoord: validCoord,
     parseLatLngFromMapUrl: parseLatLngFromMapUrl,
