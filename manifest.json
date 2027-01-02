@@ -1,11 +1,11 @@
 {
-  "name": "Travel Planner",
-  "short_name": "Travel",
-  "description": "Private multi-trip travel planner with read-only client links",
+  "name": "Atlas Travel Planner",
+  "short_name": "Atlas",
+  "description": "Private multi-trip travel planner with live world atlas and read-only client links",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f6f5f0",
-  "theme_color": "#0f766e",
+  "background_color": "#ffffff",
+  "theme_color": "#0f172a",
   "icons": [
     {
       "src": "icon.svg",
