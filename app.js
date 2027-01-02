@@ -128,7 +128,7 @@
         icon: '✈',
         km: Math.round(straightKm),
         mins: Math.round(flightMins),
-        label: '✈ ~' + formatDuration(flightMins) + ' flight · ' + Math.round(straightKm).toLocaleString() + ' km'
+        label: 'Flight ~' + formatDuration(flightMins) + ', ' + Math.round(straightKm).toLocaleString() + ' km'
       };
     }
     if (straightKm <= 1.0) {
@@ -137,10 +137,10 @@
       var walkMins = Math.max(2, (walkKm / 3.8) * 60);
       return {
         mode: 'walk',
-        icon: '🚶',
+        icon: 'Walk',
         km: Math.round(walkKm * 10) / 10,
         mins: Math.round(walkMins),
-        label: '🚶 ~' + formatDuration(walkMins) + ' walk · ' + (Math.round(walkKm * 10) / 10) + ' km'
+        label: 'Walk ~' + formatDuration(walkMins) + ', ' + (Math.round(walkKm * 10) / 10) + ' km'
       };
     }
     if (straightKm <= 25) {
@@ -149,10 +149,10 @@
       var cityMins = Math.max(6, (cityKm / 26) * 60);
       return {
         mode: 'drive',
-        icon: '🚗',
+        icon: 'Drive',
         km: Math.round(cityKm * 10) / 10,
         mins: Math.round(cityMins),
-        label: '🚗 ~' + formatDuration(cityMins) + ' drive · ' + (Math.round(cityKm * 10) / 10) + ' km'
+        label: 'Drive ~' + formatDuration(cityMins) + ', ' + (Math.round(cityKm * 10) / 10) + ' km'
       };
     }
     // Intercity highway van (~62 km/h avg with 1.25x highway factor)
@@ -160,10 +160,10 @@
     var hwyMins = (hwyKm / 62) * 60;
     return {
       mode: 'van',
-      icon: '🚐',
+      icon: 'Drive',
       km: Math.round(hwyKm),
       mins: Math.round(hwyMins),
-      label: '🚐 ~' + formatDuration(hwyMins) + ' drive · ' + Math.round(hwyKm) + ' km'
+      label: 'Drive ~' + formatDuration(hwyMins) + ', ' + Math.round(hwyKm) + ' km'
     };
   }
 
@@ -184,8 +184,8 @@
             km: km,
             mins: isWalk ? walkMins : mins,
             label: isWalk
-              ? ('🚶 ' + formatDuration(walkMins) + ' walk · ' + km + ' km')
-              : ('🚗 ' + formatDuration(mins) + ' drive · ' + km + ' km')
+              ? ('Walk ' + formatDuration(walkMins) + ', ' + km + ' km')
+              : ('Drive ' + formatDuration(mins) + ', ' + km + ' km')
           };
         })
       : [];
@@ -413,51 +413,54 @@
     var pub = sanitizeForClient(trip);
     var html = [];
 
-    html.push('<header class="ro-header">');
+    html.push('<header class="ro-masthead">');
     html.push('<h1>' + esc(pub.title) + '</h1>');
-    html.push('<div class="ro-meta">');
-    if (pub.dates) html.push('<span><strong>Dates:</strong> ' + esc(pub.dates) + '</span>');
-    if (pub.group) html.push('<span><strong>Group:</strong> ' + esc(pub.group) + '</span>');
-    html.push('</div>');
+    if (pub.dates || pub.group) {
+      html.push('<dl class="ro-facts">');
+      if (pub.dates) html.push('<div><dt>Dates</dt><dd>' + esc(pub.dates) + '</dd></div>');
+      if (pub.group) html.push('<div><dt>Travelers</dt><dd>' + esc(pub.group) + '</dd></div>');
+      html.push('</dl>');
+    }
     if (pub.logistics) {
-      html.push('<p class="ro-logistics">' + esc(pub.logistics) + '</p>');
+      html.push('<div class="ro-logistics"><span class="ro-logistics-label">Flights &amp; hotels</span><p>' + esc(pub.logistics) + '</p></div>');
     }
     html.push('</header>');
 
     if (pub.reminders.length) {
-      html.push('<section class="ro-card ro-reminders">');
-      html.push('<h2>Travel Reminders</h2><ul>');
+      html.push('<section class="ro-section ro-reminders">');
+      html.push('<h2>Before you go</h2><ul>');
       pub.reminders.forEach(function (r) {
         html.push('<li>' + esc(r) + '</li>');
       });
       html.push('</ul></section>');
     }
 
-    pub.days.forEach(function (day) {
-      html.push('<section class="ro-card ro-day">');
-      html.push('<h2>' + esc(day.title) + '</h2>');
+    pub.days.forEach(function (day, idx) {
+      html.push('<section class="ro-section ro-day">');
+      html.push('<div class="ro-day-head"><span class="ro-day-index">' + String(idx + 1).padStart(2, '0') + '</span><div><h2>' + esc(day.title) + '</h2>');
       if (day.note) html.push('<p class="ro-day-note">' + esc(day.note) + '</p>');
+      html.push('</div></div>');
       if (day.items.length) {
-        html.push('<div class="ro-items">');
+        html.push('<ol class="ro-timeline">');
         day.items.forEach(function (it) {
           var tagClass = 'tag-' + String(it.tag || 'Sight').toLowerCase();
           var mapLink = it.mapUrl
             ? '<a class="map-link" href="' + esc(it.mapUrl) + '" target="_blank" rel="noopener noreferrer">📍 Google Maps</a>'
             : '';
-          html.push('<div class="ro-item">');
+          html.push('<li class="ro-stop">');
           html.push('<div class="ro-time">' + esc(it.time) + '</div>');
-          html.push('<div class="ro-detail">');
+          html.push('<div class="ro-stop-body">');
           html.push(
-            '<div class="ro-item-head">' +
-              '<span class="ro-item-title">' + esc(it.title) + '</span>' +
+            '<div class="ro-stop-head">' +
+              '<span class="ro-stop-title">' + esc(it.title) + '</span>' +
               '<span class="tag ' + tagClass + '">' + esc(it.tag) + '</span>' +
               mapLink +
             '</div>'
           );
-          if (it.note) html.push('<p class="ro-item-note">' + esc(it.note) + '</p>');
-          html.push('</div></div>');
+          if (it.note) html.push('<p class="ro-stop-note">' + esc(it.note) + '</p>');
+          html.push('</div></li>');
         });
-        html.push('</div>');
+        html.push('</ol>');
       }
       html.push('</section>');
     });
@@ -479,39 +482,49 @@
       '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
       '<meta name="robots" content="noindex, nofollow">\n' +
       '<title>' + safeTitle + ' — Itinerary</title>\n' +
+      '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
+      '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
+      '<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">\n' +
       '<style>\n' +
-      ':root{--bg:#f8f7f4;--card:#fff;--text:#1f2328;--muted:#59636e;--border:#e5e2dc;--accent:#0f766e;--fs:16px}\n' +
-      '*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:var(--fs)/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:20px 14px 48px}\n' +
-      'body.large-text{--fs:19px}\n' +
-      '.wrap{max-width:780px;margin:0 auto}\n' +
-      '.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}\n' +
-      '.badge{font-size:12px;font-weight:600;color:var(--accent);background:#e6f4f1;padding:4px 10px;border-radius:999px}\n' +
+      ':root{--paper:#fff;--mist:#f3f5f7;--ink:#0f172a;--slate:#475569;--line:#e2e8f0;--blue:#1d4ed8;--blue-soft:#eff6ff;--fs:16px}\n' +
+      '*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:var(--fs)/1.65 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-variant-numeric:tabular-nums}\n' +
+      'body.large-text{--fs:19.5px}\n' +
+      '.wrap{max-width:740px;margin:0 auto;padding:24px 20px 64px}\n' +
+      '.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:18px;margin-bottom:28px;border-bottom:1px solid var(--line);flex-wrap:wrap}\n' +
+      '.badge{font-size:13px;font-weight:600;color:var(--slate)}\n' +
       '.bar-actions{display:flex;gap:8px}\n' +
-      'button{font:14px/1 inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--text);cursor:pointer}\n' +
-      'button:hover{background:#f1efea}\n' +
-      '.ro-header{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:16px}\n' +
-      '.ro-header h1{margin:0 0 10px;font-size:1.65em;line-height:1.25}\n' +
-      '.ro-meta{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--muted);font-size:.95em}\n' +
-      '.ro-logistics{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border);font-size:.95em}\n' +
-      '.ro-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:14px}\n' +
-      '.ro-card h2{margin:0 0 8px;font-size:1.2em;color:var(--accent)}\n' +
-      '.ro-reminders ul{margin:8px 0 0;padding-left:20px}.ro-reminders li{margin:6px 0}\n' +
-      '.ro-day-note{margin:0 0 14px;color:var(--muted);font-size:.95em}\n' +
-      '.ro-items{display:flex;flex-direction:column;gap:12px}\n' +
-      '.ro-item{display:grid;grid-template-columns:115px 1fr;gap:12px;padding-top:12px;border-top:1px solid #f0ede7}\n' +
-      '.ro-item:first-child{border-top:none;padding-top:0}\n' +
-      '.ro-time{font-weight:600;color:var(--muted);font-size:.9em;padding-top:2px}\n' +
-      '.ro-item-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n' +
-      '.ro-item-title{font-weight:600;font-size:1.02em}\n' +
-      '.ro-item-note{margin:4px 0 0;color:#424a53;font-size:.95em}\n' +
-      '.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#eef2f6;color:#334155}\n' +
-      '.tag-food{background:#fef3c7;color:#92400e}.tag-sight{background:#e0f2fe;color:#075985}\n' +
-      '.tag-transport{background:#ede9fe;color:#5b21b6}.tag-hotel{background:#ffedd5;color:#9a3412}\n' +
-      '.tag-rest{background:#dcfce7;color:#166534}.tag-shopping{background:#fce7f3;color:#9d174d}.tag-tip{background:#f3f4f6;color:#374151}\n' +
-      '.map-link{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;color:#0f766e;background:#e6f4f1;padding:2px 9px;border-radius:999px;text-decoration:none}\n' +
-      '.map-link:hover{background:#ccebe4;text-decoration:underline}\n' +
-      '@media(max-width:560px){.ro-item{grid-template-columns:1fr;gap:4px}}\n' +
-      '@media print{body{background:#fff;padding:0}.bar{display:none}.ro-card,.ro-header{break-inside:avoid;border-color:#d0d7de}}\n' +
+      'button{font:13.5px/1 inherit;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}\n' +
+      'button:hover{background:var(--mist)}\n' +
+      '.ro-masthead{margin-bottom:36px}\n' +
+      '.ro-masthead h1{margin:0 0 18px;font:600 clamp(1.9rem,4vw,2.6rem)/1.12 "Fraunces",Georgia,serif;letter-spacing:-0.02em;color:var(--ink)}\n' +
+      '.ro-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 28px;margin:0 0 18px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}\n' +
+      '.ro-facts dt{font-size:12.5px;font-weight:600;color:var(--slate);margin:0 0 3px}\n' +
+      '.ro-facts dd{margin:0;font-weight:600;color:var(--ink)}\n' +
+      '.ro-logistics{background:var(--mist);border-radius:10px;padding:14px 16px}\n' +
+      '.ro-logistics-label{display:block;font-size:12.5px;font-weight:700;color:var(--slate);margin-bottom:4px}\n' +
+      '.ro-logistics p{margin:0;color:var(--ink);font-size:.95em}\n' +
+      '.ro-section{margin-bottom:36px;padding-top:26px;border-top:1px solid var(--line)}\n' +
+      '.ro-reminders h2{margin:0 0 12px;font:600 1.3em/1.25 "Fraunces",Georgia,serif}\n' +
+      '.ro-reminders ul{margin:0;padding-left:20px;color:#334155}.ro-reminders li{margin:8px 0}\n' +
+      '.ro-day-head{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:baseline;margin-bottom:20px}\n' +
+      '.ro-day-index{font:600 1.35em/1 "Fraunces",Georgia,serif;color:var(--blue)}\n' +
+      '.ro-day-head h2{margin:0;font:600 1.35em/1.25 "Fraunces",Georgia,serif;letter-spacing:-0.015em}\n' +
+      '.ro-day-note{margin:6px 0 0;color:var(--slate);font-size:.95em}\n' +
+      '.ro-timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}\n' +
+      '.ro-stop{display:grid;grid-template-columns:120px 1fr;gap:18px;padding:14px 0;border-top:1px solid #f1f5f9}\n' +
+      '.ro-stop:first-child{border-top:none;padding-top:0}\n' +
+      '.ro-time{font-weight:600;color:var(--slate);font-size:.9em;padding-top:2px}\n' +
+      '.ro-stop-head{display:flex;align-items:baseline;gap:8px 10px;flex-wrap:wrap}\n' +
+      '.ro-stop-title{font-weight:700;font-size:1.03em;color:var(--ink)}\n' +
+      '.ro-stop-note{margin:5px 0 0;color:#334155;font-size:.95em;max-width:65ch}\n' +
+      '.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--mist);color:var(--slate)}\n' +
+      '.tag-food{background:#fef3c7;color:#92400e}.tag-sight{background:#e0f2fe;color:#0369a1}\n' +
+      '.tag-transport{background:#ede9fe;color:#6d28d9}.tag-hotel{background:#ffedd5;color:#9a3412}\n' +
+      '.tag-rest{background:#dcfce7;color:#15803d}.tag-shopping{background:#fce7f3;color:#be185d}\n' +
+      '.map-link{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--blue);background:var(--blue-soft);padding:3px 10px;border-radius:6px;text-decoration:none}\n' +
+      '.map-link:hover{background:#dbeafe;text-decoration:underline}\n' +
+      '@media(max-width:580px){.ro-day-head{grid-template-columns:1fr;gap:4px}.ro-stop{grid-template-columns:1fr;gap:4px}}\n' +
+      '@media print{body{padding:0}.bar{display:none}.ro-section{break-inside:avoid}}\n' +
       '</style>\n' +
       '</head>\n' +
       '<body>\n' +
@@ -519,7 +532,7 @@
       '<div class="bar">\n' +
       '  <span class="badge">Read-Only Itinerary</span>\n' +
       '  <div class="bar-actions">\n' +
-      '    <button type="button" onclick="document.body.classList.toggle(\'large-text\')">A / A+ Text Size</button>\n' +
+      '    <button type="button" onclick="document.body.classList.toggle(\'large-text\')">A / A+ Text size</button>\n' +
       '    <button type="button" onclick="window.print()">Print / PDF</button>\n' +
       '  </div>\n' +
       '</div>\n' +
